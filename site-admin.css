@@ -70,9 +70,13 @@
 @media (max-width: 44rem) {
   .figures > * + * { border-left: 0 !important; padding-left: 0 !important; }
   .figures > * { border-bottom: 1px solid var(--color-rule) !important; padding: 16px 0 !important; }
+  /* admin tables stack instead of squeezing: one column in flow order, column labels go */
+  .sheet--ws .sheet__head { display: none; }
+  .sheet--ws .row, .sheet--users .row, .sheet--audit.sheet--ws .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .sheet--fame .row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px 0; }
-  .sheet--fame .row > * { grid-column: 1 !important; grid-row: auto !important; }
-  .sheet--fame .row__actions { justify-content: flex-start; flex-wrap: wrap; }
+  .sheet--ws .row > * { grid-column: 1 !important; grid-row: auto !important; }
+  .sheet--ws .row__actions { justify-content: flex-start; flex-wrap: wrap; }
+  .sheet--ws .row__actions .btn { white-space: nowrap; }
   .activity li { flex-direction: column; gap: 2px; }
 }
 

@@ -262,7 +262,7 @@ body:has(.screen--admin:target) .demo, body:has(.screen--dev:target) .demo { lef
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; margin-top: var(--space-md); padding: var(--space-md); border-radius: 14px; background: var(--color-paper-2); }
 .share__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-surface); font-size: var(--text-sm); font-weight: 600; color: var(--color-accent-deep); }
 .share__link svg { width: 14px; height: 14px; }
-.preview-note { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; max-width: 820px; margin: 0 auto var(--space-md); padding: 10px 14px; border-radius: 14px; background: var(--color-info-bg); color: var(--color-info); font-size: var(--text-sm); font-weight: 600; }
+.preview-note { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; max-width: 820px; margin: 0 auto var(--space-md); padding: 10px 14px; border: var(--border); border-radius: 14px; background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
 .preview-note svg { width: 16px; height: 16px; }
 .preview-note .link { margin-left: auto; }
 #orang .crumb { max-width: 820px; margin-inline: auto; }

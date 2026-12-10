@@ -99,8 +99,7 @@ body[data-kind="public"] { padding-bottom: 0; }
 .hero__lede { margin-top: 24px; max-width: 44ch; font-size: 1.125rem; line-height: 1.6; color: var(--color-ink-2); }
 .hero__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 36px; }
 .hero__photo { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--color-paper-2); }
-.hero__photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 900ms var(--ease-out); }
-.hero__photo:hover img { transform: scale(1.025); }
+.hero__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* an edition on the home page */
 .edition { padding-block: 96px; background: linear-gradient(var(--color-rule-2), var(--color-rule-2)) center top / calc(100% - var(--pad) * 2) 1px no-repeat; }
@@ -349,8 +348,7 @@ body[data-kind="public"] { padding-bottom: 0; }
 .prev { padding-block: 96px; }
 .prev__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .ptile { display: grid; gap: 10px; color: inherit; text-decoration: none; }
-.ptile__media { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; background: var(--color-paper-2); transition: transform 300ms var(--ease-out); }
-.ptile:hover .ptile__media { transform: translateY(-2px); }
+.ptile__media { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; background: var(--color-paper-2); }
 .ptile__media img { width: 100%; height: 100%; object-fit: cover; }
 .ptile__media .ptile__crest { width: 40%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: left center; opacity: 0.08; filter: grayscale(1); }
 .ptile__month { font: 400 1.75rem/1.1 var(--font-display); }
@@ -414,3 +412,79 @@ body[data-kind="public"] { padding-bottom: 0; }
 }
 .lead__media .cert img, .lead__media:hover .cert img { position: static; inset: auto; width: auto; height: 100%; max-width: none; transform: none; }
 .ptile__media { aspect-ratio: 16 / 10; }
+
+/* ---------- photos as prints (2026-12-10) ----------
+ * The wall is made of real materials: a photo is a physical print with a near-white border,
+ * a soft shadow with a downward offset, and a slight tilt. Hovering straightens and lifts it.
+ * Same recipe as the desk's .print (desk.css): padding/border, --print-shadow values,
+ * rotate to 0deg and translate 0 -4px on hover, 300-400ms ease-out. */
+
+/* home hero: the white border is the figure's padding, so the 4/5 box (4/3 on phones) stays */
+.hero__photo {
+  padding: 9px 9px 11px;
+  background: var(--color-surface);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px oklch(25% 0.02 265 / 0.12), 0 16px 32px -12px oklch(25% 0.02 265 / 0.36);
+  rotate: -1.5deg;
+  transition: rotate 360ms var(--ease-out), translate 360ms var(--ease-out), box-shadow 360ms var(--ease-out);
+}
+.hero__photo:hover {
+  rotate: 0deg;
+  translate: 0 -4px;
+  box-shadow: 0 2px 3px oklch(25% 0.02 265 / 0.1), 0 24px 40px -14px oklch(25% 0.02 265 / 0.4);
+}
+
+/* the lead cover (photo, or the orange certificate): its children are absolutely positioned,
+ * so the white border is drawn inside the box and the photo/certificate keep their layout */
+.lead__media {
+  border-radius: 3px;
+  box-shadow: 0 1px 2px oklch(25% 0.02 265 / 0.12), 0 16px 30px -14px oklch(25% 0.02 265 / 0.36);
+  rotate: 1.2deg;
+  transition: rotate 360ms var(--ease-out), translate 360ms var(--ease-out), box-shadow 360ms var(--ease-out);
+}
+.lead__media::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border: 8px solid var(--color-surface); border-radius: inherit;
+}
+.lead__media:hover, .lead__media:focus-visible {
+  rotate: 0deg;
+  translate: 0 -4px;
+  box-shadow: 0 2px 3px oklch(25% 0.02 265 / 0.1), 0 24px 38px -14px oklch(25% 0.02 265 / 0.4);
+}
+
+/* previous editions: small prints, alternating tilt so a row looks pinned by hand */
+.ptile__media {
+  --tilt: -1.2deg;
+  border-radius: 3px;
+  box-shadow: 0 1px 2px oklch(25% 0.02 265 / 0.1), 0 12px 22px -12px oklch(25% 0.02 265 / 0.32);
+  rotate: var(--tilt);
+  transition: rotate 340ms var(--ease-out), translate 340ms var(--ease-out), box-shadow 340ms var(--ease-out);
+}
+.ptile:nth-child(2n) .ptile__media { --tilt: 1.1deg; }
+.ptile:nth-child(3n) .ptile__media { --tilt: -0.7deg; }
+.ptile__media::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border: 6px solid var(--color-surface); border-radius: inherit;
+}
+.ptile:hover .ptile__media {
+  rotate: 0deg;
+  translate: 0 -4px;
+  box-shadow: 0 2px 3px oklch(25% 0.02 265 / 0.1), 0 18px 30px -12px oklch(25% 0.02 265 / 0.36);
+}
+
+/* a photo in the flow of a result page sits straight: border and shadow only, no tilt */
+.result-page__photo {
+  padding: 10px 10px 12px;
+  background: var(--color-surface);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px oklch(25% 0.02 265 / 0.12), 0 16px 30px -14px oklch(25% 0.02 265 / 0.34);
+}
+
+/* the about page pair: two small prints leaning away from each other */
+.photo-pair img {
+  padding: 6px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px oklch(25% 0.02 265 / 0.1), 0 12px 22px -12px oklch(25% 0.02 265 / 0.32);
+  rotate: -1deg;
+}
+.photo-pair img + img { rotate: 1.1deg; }

@@ -171,8 +171,8 @@
   .home .mystat + .mystat { padding-left: 16px; border-left: 1px solid var(--color-rule-2); }
   .home .mystat .figure { font-size: 2rem; }
   .home .mystat .label { font-size: 0.875rem; }
-  .sheet .row { grid-template-columns: 3.2rem minmax(0, 1fr) auto !important; align-items: center; }
-  .sheet .row > .row__actions { grid-column: 3 !important; grid-row: 1 !important; }
+  body[data-kind="siswa"] .sheet .row { grid-template-columns: 3.2rem minmax(0, 1fr) auto !important; align-items: center; }
+  body[data-kind="siswa"] .sheet .row > .row__actions { grid-column: 3 !important; grid-row: 1 !important; }
 }
 @media (max-width: 44rem) {
   .profile__id .profile__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
