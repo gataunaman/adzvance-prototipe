@@ -3,7 +3,7 @@
 window.SEED = function () {
   function mk(off) { var t = new Date(); t.setDate(1); t.setMonth(t.getMonth() + off); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); }
   return {
-    version: 5,
+    version: 6,
     me: null,             // logged-in student id (null = logged out)
     dev: false,           // developer session
     adminMode: false,     // admin is currently in admin view
@@ -13,12 +13,13 @@ window.SEED = function () {
       esai: { name: 'Esai', icon: 'pen-line' },
       debat: { name: 'Debat', icon: 'mic' },
       tek: { name: 'Teknologi', icon: 'cpu' },
-      seni: { name: 'Seni', icon: 'palette' }
+      seni: { name: 'Seni', icon: 'palette' },
+      keagamaan: { name: 'Keagamaan', icon: 'book-open' }
     },
     subjects: {
       mat: 'Matematika', fis: 'Fisika', kim: 'Kimia', bio: 'Biologi', bin: 'Bahasa Indonesia', big: 'Bahasa Inggris', osis: 'OSIS'
     },
-    interests: ['Sains', 'Esai', 'Debat', 'Teknologi', 'Seni', 'Olahraga', 'Bisnis', 'Bahasa'],
+    interests: ['Sains', 'Esai', 'Debat', 'Teknologi', 'Seni', 'Keagamaan', 'Olahraga', 'Bisnis', 'Bahasa'],
     skills: ['Pemrograman', 'Menulis', 'Riset', 'Desain UI', 'Public speaking', 'Matematika', 'Bahasa Inggris', 'Video', 'Fotografi'],
     orgs: {
       osis: { name: 'OSIS', icon: 'shield' },
@@ -31,26 +32,26 @@ window.SEED = function () {
     roles: ['Ketua', 'Wakil', 'Sekretaris', 'Bendahara', 'Anggota'],
 
     students: [
-      { id: 'rizky', name: 'Rizky Pratama', ini: 'RP', nisn: '0051234567', kelas: 'XI IPA 2', av: '', banner: 'peach',
+      { id: 'rizky', name: 'Rizky Pratama', ini: 'RP', nisn: '0051234567', email: 'rizky.pratama@adzkia.sch.id', kelas: 'XI IPA 2', av: '', banner: 'peach',
         headline: 'Programmer dan penulis esai', bio: 'Suka bikin aplikasi kecil dan nulis esai. Lagi cari tim buat hackathon dan lomba esai energi.',
         interests: ['Teknologi', 'Esai', 'Sains'], skills: { 'Pemrograman': ['dimas', 'alya'], 'Menulis': ['salsa'], 'Riset': [], 'Desain UI': ['dimas'] },
         orgs: [['osis', 'Anggota'], ['robotik', 'Ketua'], ['english', 'Anggota']],
         featured: [{ id: 'f1', title: 'Aplikasi jadwal piket kelas', kind: 'Proyek', url: 'github.com/rizkyp/piket', icon: 'code' }, { id: 'f2', title: 'Esai: Desa mandiri energi surya', kind: 'Tulisan', url: 'Esai_energi_desa.pdf', icon: 'file-text' }],
         linkedin: 'linkedin.com/in/rizkypratama', wa: '0812 0000 0001', showLinkedin: true, publicLink: false,
         order: ['about', 'prestasi', 'riwayat', 'karya', 'keahlian', 'organisasi', 'tautan'], hidden: [], fameHidden: false, admin: false, active: true },
-      { id: 'aisyah', name: 'Aisyah Rahmawati', ini: 'AR', nisn: '0057654321', kelas: 'XII IPA 1', av: 'seni', banner: 'rose',
+      { id: 'aisyah', name: 'Aisyah Rahmawati', ini: 'AR', nisn: '0057654321', email: 'aisyah.rahmawati@adzkia.sch.id', kelas: 'XII IPA 1', av: 'seni', banner: 'rose',
         headline: 'Ketua OSIS, suka debat dan sains', bio: 'Ketua OSIS 2026. Senang membantu teman-teman ikut lomba.',
         interests: ['Debat', 'Sains'], skills: { 'Public speaking': ['nadia', 'salsa'], 'Riset': [] },
         orgs: [['osis', 'Ketua']], featured: [],
         linkedin: '', wa: '0812 0000 0002', showLinkedin: false, publicLink: false,
         order: ['about', 'prestasi', 'riwayat', 'karya', 'keahlian', 'organisasi', 'tautan'], hidden: ['karya'], fameHidden: false, admin: true, ketua: true, active: true },
-      { id: 'salsa', name: 'Salsabila Putri', ini: 'SP', nisn: '0067788990', kelas: 'XI IPS 1', av: 'esai', banner: 'violet',
+      { id: 'salsa', name: 'Salsabila Putri', ini: 'SP', nisn: '0067788990', email: 'salsabila.putri@adzkia.sch.id', kelas: 'XI IPS 1', av: 'esai', banner: 'violet',
         headline: 'Penulis, riset sosial', bio: 'Menulis esai dan cerpen. Sekretaris OSIS.',
         interests: ['Esai', 'Debat'], skills: { 'Menulis': ['rizky', 'nadia'], 'Riset': ['fajar'] },
         orgs: [['osis', 'Sekretaris']], featured: [],
         linkedin: 'linkedin.com/in/salsabilap', wa: '0812 0000 0003', showLinkedin: true, publicLink: false,
         order: ['about', 'prestasi', 'riwayat', 'karya', 'keahlian', 'organisasi', 'tautan'], hidden: [], fameHidden: false, admin: false, active: true },
-      { id: 'dimas', name: 'Dimas Aryo', ini: 'DA', nisn: '0071122334', kelas: 'X 3', av: 'tek', banner: 'teal',
+      { id: 'dimas', name: 'Dimas Aryo', ini: 'DA', nisn: '0071122334', email: 'dimas.aryo@adzkia.sch.id', kelas: 'X 3', av: 'tek', banner: 'teal',
         headline: 'Backend developer, OSN Fisika', bio: 'Backend dan fisika. Cari desainer untuk hackathon.',
         interests: ['Teknologi', 'Sains'], skills: { 'Pemrograman': ['rizky'], 'Matematika': [] },
         orgs: [['robotik', 'Anggota']], featured: [],

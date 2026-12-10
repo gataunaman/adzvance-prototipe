@@ -71,7 +71,7 @@
   <h1>Tiga arah Beranda <span>— ADZVANCE</span></h1>
 
   <div class="grid">
-    <a class="card" href="nomor-dada/index.html">
+    <a class="card" href="nomor-dada/index.html" target="_blank" rel="noopener">
       <div class="card-head">
         <h2>Nomor Dada</h2>
         <p class="mood">Selembar nomor dada yang masih hangat dari printer.</p>
@@ -79,7 +79,7 @@
       <div class="shot"><iframe src="nomor-dada/index.html" title="Beranda, arah Nomor Dada" loading="eager"></iframe></div>
     </a>
 
-    <a class="card" href="papan-skor/index.html">
+    <a class="card" href="papan-skor/index.html" target="_blank" rel="noopener">
       <div class="card-head">
         <h2>Papan Skor</h2>
         <p class="mood">Papan skor cerdas cermat, matte dan diam.</p>
@@ -87,7 +87,7 @@
       <div class="shot"><iframe src="papan-skor/index.html" title="Beranda, arah Papan Skor" loading="eager"></iframe></div>
     </a>
 
-    <a class="card" href="tactile-plus/index.html">
+    <a class="card" href="tactile-plus/index.html" target="_blank" rel="noopener">
       <div class="card-head">
         <h2>Tactile Plus</h2>
         <p class="mood">Mading yang ditempel tengah malam.</p>
@@ -101,17 +101,38 @@
   var shots = Array.prototype.slice.call(document.querySelectorAll('.shot'));
   function fit() {
     var phone = window.matchMedia('(max-width: 860px)').matches;
-    var w = phone ? 390 : 1440;
-    var h = phone ? 3000 : 2600;
     shots.forEach(function (s) {
       var f = s.firstElementChild;
-      f.style.width = w + 'px';
-      f.style.height = h + 'px';
-      f.style.transform = 'scale(' + (s.clientWidth / w) + ')';
+      if (phone) {
+        f.style.width = '390px';
+        f.style.height = '3000px';
+        f.style.transform = 'scale(' + (s.clientWidth / 390) + ')';
+        s.style.height = '520px';
+        return;
+      }
+      f.style.width = '1440px';
+      var scale = s.clientWidth / 1440;
+      f.style.transform = 'scale(' + scale + ')';
+      try {
+        var doc = f.contentDocument;
+        var h = doc.body.scrollHeight;
+        if (h > 400) {
+          f.style.height = h + 'px';
+          s.style.height = Math.round(h * scale) + 'px';
+          return;
+        }
+      } catch (e) {}
+      f.style.height = '2600px';
+      s.style.height = '620px';
     });
   }
   window.addEventListener('resize', fit);
+  document.querySelectorAll('.shot iframe').forEach(function (f) {
+    f.addEventListener('load', fit);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   fit();
+  setTimeout(fit, 1500);
 </script>
 </body>
 </html>
