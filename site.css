@@ -94,7 +94,6 @@ body[data-kind="public"] { padding-bottom: 0; }
 
 /* home hero */
 .hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; min-height: min(calc(100svh - 65px), 860px); padding-block: 56px; }
-.hero__kicker { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 24px; }
 .hero h1 { font-size: clamp(3rem, 6.2vw, 5.75rem); max-width: 11ch; }
 .hero__lede { margin-top: 24px; max-width: 44ch; font-size: 1.125rem; line-height: 1.6; color: var(--color-ink-2); }
 .hero__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 36px; }
@@ -148,7 +147,6 @@ body[data-kind="public"] { padding-bottom: 0; }
 /* wall: masthead */
 .wall-page { padding-block: 56px 120px; }
 .masthead { position: relative; padding-bottom: 28px; margin-bottom: 56px; border-bottom: 1px solid var(--color-ink); }
-.masthead__kicker { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
 .masthead__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 12px; }
 .masthead h1 { font-size: clamp(3.5rem, 9vw, 7.5rem); line-height: 0.92; }
 .masthead__nav { display: flex; gap: 8px; padding-bottom: 10px; }
@@ -337,10 +335,8 @@ body[data-kind="public"] { padding-bottom: 0; }
 .statement p { font: 400 clamp(2rem, 4.2vw, 3.5rem)/1.08 var(--font-display); letter-spacing: -0.012em; max-width: 22ch; }
 .letter { background: var(--color-peach); }
 .letter__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.letter__label { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-deep); margin-bottom: 14px; }
 .letter h2 { max-width: 12ch; }
 .letter__body p:first-child { font: 400 clamp(1.4rem, 2.2vw, 1.75rem)/1.35 var(--font-display); }
-.letter__lead::first-letter { float: left; font: 400 4.2em/0.85 var(--font-display); color: var(--color-accent-deep); margin: 6px 10px 0 0; }
 .letter__body p { font-size: 1.0625rem; line-height: 1.75; color: var(--color-ink-2); }
 .letter__body .letter__lead { color: var(--color-ink); }
 .letter__sign { display: grid; gap: 2px; margin-top: 12px; font-size: 0.8125rem !important; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2) !important; }

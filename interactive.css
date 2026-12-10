@@ -172,6 +172,8 @@ dialog.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: m
 .demo button:hover { background: var(--color-navy-2); color: var(--color-on-ink); }
 .demo button svg { width: 15px; height: 15px; }
 body:has(.screen--admin:target) .demo, body:has(.screen--dev:target) .demo { left: calc(50% + 124px); }
+.demo > .demo__toggle { display: none; }
+.demo__toggle span { display: none; }
 
 /* ---------- login ---------- */
 .auth__form .field + .field { margin-top: var(--space-md); }
@@ -462,3 +464,16 @@ body:has(.screen--admin:target) .demo, body:has(.screen--dev:target) .demo { lef
 .sort { display: inline-flex; align-items: center; gap: var(--space-xs); margin-left: auto; }
 .input--sm { min-height: 38px; width: auto; padding-block: 4px; font-size: var(--text-sm); }
 .lomba-tabs .tab svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+
+/* phones: the demo bar folds into a corner chip; the open state is remembered, ?demo=open forces it open */
+@media (max-width: 45rem) {
+  .demo { left: 12px; right: auto; transform: none; max-width: calc(100vw - 24px); }
+  body:has(.screen--admin:target) .demo, body:has(.screen--dev:target) .demo { left: 12px; }
+  .demo__label { display: none; }
+  .demo > .demo__toggle { display: inline-grid; }
+  .demo:not(.is-open) { padding: 0; background: none; box-shadow: none; gap: 0; }
+  .demo:not(.is-open) > a, .demo:not(.is-open) > button[data-act="reset"] { display: none; }
+  .demo:not(.is-open) .demo__toggle { width: auto; height: 38px; margin: 0; padding: 0 14px 0 11px; grid-auto-flow: column; gap: 7px; border-radius: 999px; background: var(--color-navy); color: var(--color-on-ink); box-shadow: var(--shadow-float); font-size: 12px; font-weight: 800; }
+  .demo:not(.is-open) .demo__toggle span { display: inline; }
+  .demo.is-open .demo__toggle i { rotate: 180deg; }
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADZVANCE — tiga arah Beranda</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../img/adzkia-logo.png">
+<style>
+  :root { --ink: #1a1a18; --muted: #55524c; --line: #d9d6cf; --bg: #f4f3f0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 36px 32px 56px; }
+  h1 {
+    margin: 0 0 28px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .card {
+    display: block;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+  }
+  .card:hover { border-color: #8f8b82; }
+  .card:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+  .card-head { padding: 16px 18px 14px; border-bottom: 1px solid var(--line); }
+  h2 { margin: 0 0 2px; font-size: 17px; font-weight: 600; }
+  .mood { margin: 0; font-size: 14px; color: var(--muted); }
+  .shot {
+    position: relative;
+    height: 620px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .shot iframe {
+    display: block;
+    width: 100%;
+    height: 720px;
+    border: 0;
+    transform-origin: top left;
+    pointer-events: none;
+  }
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: 1fr; gap: 28px; }
+    .shot { height: 560px; }
+  }
+  @media (max-width: 860px) {
+    .wrap { padding: 24px 16px 40px; }
+    .shot { height: 520px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Tiga arah Beranda <span>— ADZVANCE</span></h1>
+
+  <div class="grid">
+    <a class="card" href="nomor-dada/index.html">
+      <div class="card-head">
+        <h2>Nomor Dada</h2>
+        <p class="mood">Selembar nomor dada yang masih hangat dari printer.</p>
+      </div>
+      <div class="shot"><iframe src="nomor-dada/index.html" title="Beranda, arah Nomor Dada" loading="eager"></iframe></div>
+    </a>
+
+    <a class="card" href="papan-skor/index.html">
+      <div class="card-head">
+        <h2>Papan Skor</h2>
+        <p class="mood">Papan skor cerdas cermat, matte dan diam.</p>
+      </div>
+      <div class="shot"><iframe src="papan-skor/index.html" title="Beranda, arah Papan Skor" loading="eager"></iframe></div>
+    </a>
+
+    <a class="card" href="tactile-plus/index.html">
+      <div class="card-head">
+        <h2>Tactile Plus</h2>
+        <p class="mood">Mading yang ditempel tengah malam.</p>
+      </div>
+      <div class="shot"><iframe src="tactile-plus/index.html" title="Beranda, arah Tactile Plus" loading="eager"></iframe></div>
+    </a>
+  </div>
+</main>
+
+<script>
+  var shots = Array.prototype.slice.call(document.querySelectorAll('.shot'));
+  function fit() {
+    var phone = window.matchMedia('(max-width: 860px)').matches;
+    var w = phone ? 390 : 1440;
+    var h = phone ? 3000 : 2600;
+    shots.forEach(function (s) {
+      var f = s.firstElementChild;
+      f.style.width = w + 'px';
+      f.style.height = h + 'px';
+      f.style.transform = 'scale(' + (s.clientWidth / w) + ')';
+    });
+  }
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

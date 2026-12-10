@@ -7,6 +7,7 @@
   function mi(act, id, icon, label, danger, val) { return '<button type="button" data-act="' + act + '" data-id="' + id + '"' + (val ? ' data-val="' + esc(val) + '"' : '') + (danger ? ' class="is-danger"' : '') + '>' + ic(icon) + label + '</button>'; }
   function filterBadge(l) { return l.filter === 'unclear' ? '<span class="stat stat--warn">Jenjang tidak jelas</span>' : '<span class="stat">' + esc(l.jenjangNote || 'SMA, SMK') + '</span>'; }
   function sourceLabel(l) { return l.source === 'Usulan siswa' ? 'Usulan ' + esc(A.short(A.stu(l.suggestedBy) || { name: 'siswa' })) : esc(l.source); }
+  function maskNisn(n) { return String(n).slice(0, 5) + '•••' + String(n).slice(-2); }
   A.more = more; A.mi = mi;
 
   /* ---------- ringkasan ---------- */
@@ -41,7 +42,7 @@
     var tab = A.ui.adminTab || 'published';
     var tabs = [['published', 'Terbit'], ['queue', 'Antrean'], ['rejected', 'Ditolak']];
     var list = A.S.lomba.filter(function (l) { return l.status === tab; }).sort(function (a, b) { return a.dl - b.dl; });
-    var table = tab === 'queue' ? queueTable(list) : !list.length ? A.empty('award', 'Belum ada lomba di sini.') :
+    var table = tab === 'queue' ? queueTable(list) : !list.length ? A.empty('award', 'Belum ada lomba di sini.', '<a class="btn btn--secondary" href="#admin-lomba-form" data-act="new-lomba">Tambah lomba</a>') :
       '<div class="sheet sheet--ws"><div class="sheet__head"><span>Lomba</span><span>Kategori</span><span>Deadline</span><span></span></div>' + list.map(function (l) {
         return '<div class="row"><div><div class="row__title">' + esc(l.title) + '</div><div class="row__sub">' + esc(l.org) + ', ' + sourceLabel(l) + '</div></div><div class="row__meta">' + A.cat(l.cat).name + '</div><div class="row__meta mono">' + A.dateAt(l.dl, false) + ' (' + l.dl + ' hari)</div>' +
           '<div class="row__actions"><button class="btn btn--secondary" type="button" data-act="edit-lomba" data-id="' + l.id + '">' + ic('pencil') + 'Ubah</button>' + more(tab === 'published' ? [mi('unpublish', l.id, 'eye-off', 'Turunkan'), mi('del-lomba', l.id, 'trash-2', 'Hapus', true)] : [mi('publish', l.id, 'upload', 'Terbitkan'), mi('del-lomba', l.id, 'trash-2', 'Hapus', true)]) + '</div></div>';
@@ -89,7 +90,7 @@
       '<label class="check"><input type="checkbox" name="pinned"> Sematkan di atas</label><button class="btn btn--primary" type="submit" style="margin-top: var(--space-md)">' + ic('send') + 'Kirim ke semua siswa</button></form>' +
       '<div class="ann-list ann-list--admin">' + (list.length ? list.map(function (a) {
         return '<div class="ann-admin">' + A.annItem(a) + '<div class="ann-admin__actions"><button class="btn btn--quiet" type="button" data-act="ann-pin" data-id="' + a.id + '">' + ic(a.pinned ? 'pin-off' : 'pin') + (a.pinned ? 'Lepas sematan' : 'Sematkan') + '</button><button class="btn btn--quiet" type="button" data-act="ann-edit" data-id="' + a.id + '">' + ic('pencil') + 'Ubah</button><button class="btn btn--quiet is-danger" type="button" data-act="ann-del" data-id="' + a.id + '">' + ic('trash-2') + 'Hapus</button></div></div>';
-      }).join('') : A.empty('megaphone', 'Belum ada pengumuman.')) + '</div></div></div>';
+      }).join('') : A.empty('megaphone', 'Belum ada pengumuman.', '<button class="btn btn--secondary" type="button" data-act="ann-focus">Tulis pengumuman</button>')) + '</div></div></div>';
   };
 
   /* ---------- forum moderation ---------- */
@@ -133,7 +134,7 @@
     }
     return '<div class="page page--ws">' + head('Wall of Fame', 'Prestasi yang disetujui tampil publik di edisi bulan ini.', '<button class="btn btn--primary" type="button" data-act="entry-ig">' + ic('instagram') + 'Tambah dari Instagram sekolah</button>') +
       '<div class="section-title"><h2>Perlu ditinjau</h2><span class="label">' + pend.length + '</span></div>' + (pend.length ? '<div class="sheet sheet--ws sheet--fame">' + pend.map(function (e) { return row(e, false); }).join('') + '</div>' : A.empty('circle-check', 'Tidak ada pengajuan baru.')) +
-      '<div class="section-title" style="margin-top: var(--space-xl)"><h2>Sudah terbit</h2><span class="label">' + ok.length + '</span></div>' + (ok.length ? '<div class="sheet sheet--ws sheet--fame">' + ok.map(function (e) { return row(e, true); }).join('') + '</div>' : A.empty('star', 'Belum ada prestasi terbit.')) + '</div>';
+      '<div class="section-title" style="margin-top: var(--space-xl)"><h2>Sudah terbit</h2><span class="label">' + ok.length + '</span></div>' + (ok.length ? '<div class="sheet sheet--ws sheet--fame">' + ok.map(function (e) { return row(e, true); }).join('') + '</div>' : A.empty('star', 'Belum ada prestasi terbit.', '<button class="btn btn--secondary" type="button" data-act="entry-ig">Tambah dari Instagram sekolah</button>')) + '</div>';
   };
 
   /* ---------- pengguna ---------- */
@@ -147,7 +148,7 @@
         var items = [mi('set-badges', s.id, 'tags', 'Atur jabatan'), mi('view-user', s.id, 'user', 'Lihat profil')];
         if (A.S.dev) items.push(s.admin ? mi('revoke-admin', s.id, 'shield-off', 'Cabut admin', true) : mi('grant-admin', s.id, 'shield-check', 'Jadikan admin'));
         items.push(s.active ? mi('deactivate', s.id, 'user-x', 'Nonaktifkan', true) : mi('activate', s.id, 'user-check', 'Aktifkan lagi'));
-        return '<div class="row' + (s.active ? '' : ' is-off') + '"><div class="user-cell"><span class="avatar av--' + s.av + '">' + s.ini + '</span><div><div class="row__title">' + esc(s.name) + (s.admin ? ' <span class="tag tag--hot">' + ic('shield-check') + 'Admin</span>' : '') + '</div><div class="row__sub mono">' + s.nisn + '</div></div></div><div class="row__meta">' + esc(s.kelas) + '</div>' +
+        return '<div class="row' + (s.active ? '' : ' is-off') + '"><div class="user-cell"><span class="avatar av--' + s.av + '">' + s.ini + '</span><div><div class="row__title">' + esc(s.name) + (s.admin ? ' <span class="tag tag--hot">' + ic('shield-check') + 'Admin</span>' : '') + '</div><div class="row__sub mono nisn"><span data-nisn="">' + maskNisn(s.nisn) + '</span><button class="icon-btn nisn__reveal" type="button" data-act="nisn-reveal" data-id="' + s.id + '" aria-label="Lihat NISN">' + ic('eye') + '</button></div></div></div><div class="row__meta">' + esc(s.kelas) + '</div>' +
           '<div class="orgs orgs--tight">' + (s.orgs.length ? s.orgs.map(function (o) { return A.org(o, true); }).join('') : '<span class="small muted">-</span>') + '</div><div><span class="badge ' + (s.active ? 'badge--ok">Aktif' : 'badge--bad">Nonaktif') + '</span></div><div class="row__actions">' + more(items) + '</div></div>';
       }).join('') + '</div></div>';
   };

@@ -70,9 +70,9 @@
   /* ---------- wall of fame: monthly edition ---------- */
   V.wall = function () {
     var keys = editions(), k = currentEdition(keys), list = k ? inEdition(k) : [];
-    if (!k) return '<div class="pub-wrap pub-page">' + A.empty('star', 'Belum ada prestasi.') + '</div>';
+    if (!k) return '<div class="pub-wrap pub-page">' + A.empty('star', 'Belum ada prestasi.', '<a class="pub-btn" href="#masuk">Masuk siswa</a>') + '</div>';
     var note = (A.S.editionNotes || {})[k], prev = keys.filter(function (x) { return x !== k; }).slice(0, 3);
-    return '<div class="wall-page"><div class="pub-wrap"><header class="masthead" data-enter><p class="masthead__kicker">Wall of Fame</p>' +
+    return '<div class="wall-page"><div class="pub-wrap"><header class="masthead" data-enter>' +
       '<div class="masthead__row"><h1>' + A.monthLabel(k) + '</h1><div class="masthead__nav">' + arrows(keys, k) + '</div></div>' +
       (note ? '<div class="masthead__note"><p>' + esc(note) + '</p><p class="masthead__sign">' + esc(ketua()) + ' · Ketua OSIS</p></div>' : '') +
       (A.S.me ? '<button class="pub-btn pub-btn--quiet masthead__submit" type="button" data-act="new-fame">' + ic('plus') + 'Kirim prestasi</button>' : '') + '</header>' +
@@ -111,13 +111,13 @@
     var keys = editions(), k = keys.indexOf(A.monthKey(0)) !== -1 ? A.monthKey(0) : keys[0], list = k ? inEdition(k) : [];
     var prev = keys.filter(function (x) { return x !== k; }).slice(0, 3);
     return '<div class="home">' +
-      '<section class="pub-wrap hero" data-enter><div class="hero__text"><p class="hero__kicker">' + SCHOOL + '</p>' +
+      '<section class="pub-wrap hero" data-enter><div class="hero__text">' +
       '<h1>Prestasi siswa Adzkia, setiap bulan.</h1><p class="hero__lede">Ruang untuk merayakan kerja keras siswa ' + SCHOOL + '.</p>' +
       '<div class="hero__actions"><a class="pub-btn" href="#wall">Buka edisi ' + (k ? A.monthLabel(k).split(' ')[0] : 'terbaru') + '</a><a class="pub-btn pub-btn--quiet" href="#masuk">Masuk siswa</a></div></div>' +
       '<figure class="hero__photo"><img src="' + IMG + 'life-4.jpg" alt="Siswi SMA Islam Plus Adzkia Medan belajar bersama"></figure></section>' +
       '<section class="statement"><div class="pub-wrap"><img class="statement__crest" src="img/adzkia-logo.png" alt=""><p>Setiap lomba dimulai dari satu keputusan kecil: mencoba. Halaman ini ada supaya usaha itu tidak hilang begitu saja.</p></div></section>' +
       (list.length ? '<section class="pub-wrap edition"><div class="edition__head"><h2>Edisi ' + A.monthLabel(k) + '</h2><a class="textlink" href="#wall">Semua edisi' + ic('arrow-right') + '</a></div>' + lead(list[0]) + '</section>' : '') +
-      '<section class="letter"><div class="pub-wrap letter__in"><div><p class="letter__label">Sambutan</p><h2>Dari OSIS, untuk teman-teman.</h2></div><div class="letter__body">' +
+      '<section class="letter"><div class="pub-wrap letter__in"><div><h2>Dari OSIS, untuk teman-teman.</h2></div><div class="letter__body">' +
       '<p class="letter__lead">Assalamu&rsquo;alaikum. Banyak cerita baik dari siswa Adzkia hanya terdengar sebentar di grup kelas, lalu hilang. Kami membuat ADZVANCE agar cerita-cerita itu tercatat dan bisa dilihat lagi oleh teman, guru, dan orang tua.</p>' +
       '<p>Kami tahu tidak semua usaha berakhir di podium. Ada yang berlatih berminggu-minggu lalu belum lolos, ada yang baru pertama kali berani mendaftar. Semua itu tetap bagian dari perjalanan, dan kami ingin kalian tahu bahwa usaha itu terlihat.</p>' +
       '<p>Tidak perlu menunggu siap untuk mencoba. Menang atau belum, usahamu tetap berarti bagi kami.</p>' +

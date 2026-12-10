@@ -123,7 +123,7 @@ html:has(> body:is([data-kind="siswa"], [data-kind="auth"])) { background: var(-
   .feature .figure { color: var(--color-ink); font-size: clamp(6.5rem, 11vw, 9.5rem); line-height: 0.8; letter-spacing: -0.04em; }
   .feature h2 { font: 400 clamp(2rem, 3vw, 2.6rem)/1.05 var(--font-display); letter-spacing: -0.012em; color: var(--color-ink); max-width: 20ch; }
   .feature h2 a:hover { text-decoration-color: var(--color-ink); }
-  .feature p { color: var(--color-ink-2); }
+  .feature p { color: var(--color-ink); }
   .feature .tag--dark { color: var(--color-ink); border-color: oklch(21% 0.018 265 / 0.35); background: transparent; }
   .feature .btn--primary { --edge: oklch(8% 0.01 265); background: var(--color-ink); color: var(--color-surface); border-color: var(--color-ink); }
   .feature .btn--primary:hover { background: var(--color-ink-2); color: var(--color-surface); }
@@ -139,6 +139,8 @@ html:has(> body:is([data-kind="siswa"], [data-kind="auth"])) { background: var(-
   .ann-list { display: grid; gap: 20px; }
   /* rows on the desk: compact, a category dot leads the line */
   .row__days .figure { font-size: 2.4rem; letter-spacing: -0.03em; }
+  .match { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; color: var(--color-accent-deep); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .match::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); }
   .famerow { align-items: center; }
   .famerow__res { font: inherit; }
   .famerow .sticker { font-size: 1.5rem; }

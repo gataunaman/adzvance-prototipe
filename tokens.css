@@ -22,8 +22,8 @@
   --color-accent: oklch(71% 0.190 45); --color-accent-ink: oklch(21% 0.020 45); --color-accent-deep: oklch(55% 0.170 40);
   --color-focus: oklch(55% 0.170 40); --color-slot: oklch(90% 0.040 55);
   --color-on-ink: oklch(100% 0 0); --color-on-ink-muted: oklch(78% 0.012 55);
-  --font-display: "Saira Condensed", sans-serif; --font-body: "Albert Sans", ui-sans-serif, sans-serif;
-  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif; --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 4px; --radius-pill: 4px; --rule-hair: 1px; --rule-bar: 2px;
   --shadow-card: none;
   --tracking-display: -0.015em; --display-weight: 800;

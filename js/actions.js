@@ -20,6 +20,23 @@
     return false;
   };
   ACT.reset = function () { A.reset(); return false; };
+  /* demo bar on phones: collapsed chip by default, tap to expand; the state survives a reload in this tab */
+  var demoBar = document.querySelector('.demo');
+  (function () {
+    if (!demoBar) return;
+    var q = /[?&]demo=(open|closed)/.exec(location.search), forced = q && q[1], stored = null;
+    try { stored = sessionStorage.getItem('adz-demo-open'); } catch (e) {}
+    var open = forced ? forced === 'open' : stored === '1';
+    demoBar.classList.toggle('is-open', open);
+    var t = demoBar.querySelector('.demo__toggle'); if (t) { t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label', open ? 'Tutup menu demo' : 'Buka menu demo'); }
+  })();
+  ACT['demo-toggle'] = function (el) {
+    var open = !demoBar.classList.contains('is-open');
+    demoBar.classList.toggle('is-open', open);
+    el.setAttribute('aria-expanded', String(open)); el.setAttribute('aria-label', open ? 'Tutup menu demo' : 'Buka menu demo');
+    try { sessionStorage.setItem('adz-demo-open', open ? '1' : '0'); } catch (e) {}
+    return false;
+  };
   ACT['side-toggle'] = function (el) { el.closest('.side').classList.toggle('is-open'); return false; };
   ACT.menu = function (el) { var m = document.getElementById('me-menu'); var open = m.hidden; m.hidden = !open; el.setAttribute('aria-expanded', String(open)); return false; };
   ACT['fill-login'] = function (el) { var s = A.stu(el.dataset.id); var f = document.querySelector('[data-form="login"]'); f.elements['nisn'].value = s.nisn; f.elements['pass'].value = s.nisn.slice(-4); meter(f.elements['nisn']); return false; };
@@ -107,6 +124,7 @@
   };
   ACT.skill = function (el) { A.ui.skill = A.ui.skill === el.dataset.val ? null : el.dataset.val; };
   ACT.kelas = function (el) { A.ui.kelas = A.ui.kelas === el.dataset.val ? null : el.dataset.val; };
+  ACT['partner-clear'] = function () { A.ui.skill = null; A.ui.kelas = null; };
   ACT['new-post'] = function (el) {
     var lomba = A.published();
     A.sheet('Buat posting cari partner', '<div class="field"><label for="po-l">Lomba</label><select class="input" id="po-l" name="lomba">' + opt(lomba.map(function (l) { return [l.id, l.title]; }), el.dataset.id) + '</select></div>' +
@@ -163,6 +181,7 @@
     if (to !== S().me) A.notify(to, { icon: 'message-circle', tone: 'esai', text: me().name + ' membalas di "' + t.title + '".', href: '#forum-thread' });
   }
   FORM.reply = function (f, id) { var b = f.elements['body'].value.trim(); if (!b) return; addReply(id, null, b); A.rerender(); A.toast('Terkirim'); };
+  ACT['reply-focus'] = function () { var i = document.getElementById('balas'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return false; };
   FORM['reply-sub'] = function (f, id) { var p = id.split(':'); addReply(p[0], p[1], f.elements['body'].value.trim()); A.toast('Terkirim'); return true; };
   ACT['report-reply'] = function (el) {
     var p = pair(el.dataset.id), t = thread(p[0]), r = byId(t.replies, p[1]);
@@ -314,6 +333,7 @@
   ACT['ann-pin'] = function (el) { var a = byId(S().announcements, el.dataset.id), on = !a.pinned; S().announcements.forEach(function (x) { x.pinned = false; }); a.pinned = on; A.toast(on ? 'Disematkan' : 'Sematan dilepas'); };
   ACT['ann-del'] = function (el) { var a = byId(S().announcements, el.dataset.id); if (!confirm('Hapus pengumuman ini?')) return false; S().announcements = S().announcements.filter(function (x) { return x !== a; }); A.audit('Menghapus pengumuman', a.title); A.toast('Dihapus'); };
   ACT['ann-edit'] = function (el) { var a = byId(S().announcements, el.dataset.id); A.sheet('Ubah pengumuman', '<div class="field"><label for="ae-t">Judul</label><input class="input" id="ae-t" name="title" required value="' + esc(a.title) + '"></div><div class="field"><label for="ae-b">Isi</label><textarea class="input" id="ae-b" name="body" required rows="5">' + esc(a.body) + '</textarea></div>', 'ann-edit:' + a.id); return false; };
+  ACT['ann-focus'] = function () { var i = document.getElementById('an-title'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } return false; };
   FORM['ann-edit'] = function (f, id) { var a = byId(S().announcements, id); a.title = f.elements['title'].value; a.body = f.elements['body'].value; A.toast('Disimpan'); return true; };
 
   /* ---------- admin: forum, fame, users, tags ---------- */
@@ -399,6 +419,14 @@
   };
   ACT.deactivate = function (el) { var s = A.stu(el.dataset.id); s.active = false; A.audit('Menonaktifkan akun', s.name); A.toast(s.name + ' dinonaktifkan'); };
   ACT.activate = function (el) { var s = A.stu(el.dataset.id); s.active = true; A.audit('Mengaktifkan akun', s.name); A.toast(s.name + ' aktif lagi'); };
+  /* the NISN stays masked until an admin asks for this one row; every reveal is logged */
+  ACT['nisn-reveal'] = function (el) {
+    var s = A.stu(el.dataset.id), box = el.parentNode.querySelector('[data-nisn]');
+    if (!s || !box) return false;
+    box.textContent = s.nisn; el.remove();
+    A.audit('Melihat NISN lengkap', s.name);
+    return false;
+  };
   ACT['set-badges'] = function (el) {
     var s = A.stu(el.dataset.id);
     A.sheet('Jabatan ' + s.name.split(' ')[0], '<div class="badge-edit">' + (s.orgs.length ? s.orgs.map(function (o, i) { return '<div class="edit-row"><span>' + A.org(o) + '</span><button class="icon-btn" type="button" data-act="badge-del" data-id="' + s.id + ':' + i + '" aria-label="Hapus">' + ic('trash-2') + '</button></div>'; }).join('') : '<p class="small muted">Belum ada jabatan.</p>') + '</div>' +
@@ -407,7 +435,23 @@
   };
   FORM.badge = function (f, id) { var s = A.stu(id); s.orgs.push([f.elements['org'].value, f.elements['role'].value]); A.audit('Memberi jabatan', s.name + ': ' + f.elements['role'].value + ' ' + S().orgs[f.elements['org'].value].name); A.toast('Jabatan ditambahkan'); return true; };
   ACT['badge-del'] = function (el) { var p = pair(el.dataset.id), s = A.stu(p[0]); s.orgs.splice(+p[1], 1); A.audit('Menghapus jabatan', s.name); A.closeSheet(); ACT['set-badges']({ dataset: { id: s.id } }); A.rerender(); return false; };
-  ACT['tag-del'] = function (el) { var g = el.dataset.group, v = el.dataset.val; if (g === 'org') delete S().orgs[v]; else S()[g] = S()[g].filter(function (x) { return x !== v; }); A.toast('Dihapus'); };
+  /* deleting an interest or skill is instant; deleting an organisation asks first, because it takes roles from students */
+  ACT['tag-del'] = function (el) {
+    var g = el.dataset.group, v = el.dataset.val;
+    if (g !== 'org') { S()[g] = S()[g].filter(function (x) { return x !== v; }); A.toast('Dihapus'); return; }
+    var o = S().orgs[v] || { name: v };
+    var n = S().students.filter(function (s) { return s.orgs.some(function (x) { return x[0] === v; }); }).length;
+    A.sheet('Hapus organisasi', '<p><strong>' + esc(o.name) + '</strong></p><p class="small muted">' + n + ' anggota akan kehilangan jabatan ini</p>', 'org-del:' + v, 'Hapus');
+    var cancel = document.querySelector('#sheet .sheet-form__foot button[type="button"]'); if (cancel) cancel.focus();
+    return false;
+  };
+  FORM['org-del'] = function (f, id) {
+    var o = S().orgs[id] || { name: id };
+    delete S().orgs[id];
+    A.audit('Menghapus organisasi', o.name);
+    A.toast('Dihapus');
+    return true;
+  };
   FORM.tag = function (f) { var k = f.elements['kind'].value, n = f.elements['name'].value.trim(); if (!n) return; if (k === 'org') S().orgs[n.toLowerCase().replace(/\W+/g, '-')] = { name: n, icon: 'users' }; else S()[k].push(n); A.audit('Menambah ' + (k === 'org' ? 'organisasi' : 'tag'), n); A.rerender(); A.toast('Ditambahkan'); };
 
   /* ---------- developer ---------- */

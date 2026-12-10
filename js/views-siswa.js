@@ -17,8 +17,8 @@
   function roleText(s) { if (!s || !s.orgs || !s.orgs.length) return ''; var o = A.S.orgs[s.orgs[0][0]] || { name: s.orgs[0][0] }; return '<span class="role-text">' + esc(s.orgs[0][1] + ' ' + o.name) + '</span>'; }
   A.roleText = roleText;
   /* one competition as a hairline row: days left, title, category/form/date, save */
-  function lrow(l) {
-    return '<div class="row" data-cat="' + l.cat + '"><div class="row__days"><span class="figure">' + l.dl + '</span><span class="label">hari lagi</span></div><div><div class="row__title">' + lombaLink(l) + '</div><div class="row__sub"><span class="dot dot--' + l.cat + '"></span>' + A.cat(l.cat).name + ' · ' + l.form + ' · tutup ' + A.dateAt(l.dl, false) + '</div></div><div class="row__actions">' + saveBtn(l) + '</div></div>';
+  function lrow(l, match) {
+    return '<div class="row" data-cat="' + l.cat + '"><div class="row__days"><span class="figure">' + l.dl + '</span><span class="label">hari lagi</span></div><div><div class="row__title">' + lombaLink(l) + '</div><div class="row__sub"><span class="dot dot--' + l.cat + '"></span>' + A.cat(l.cat).name + ' · ' + l.form + ' · tutup ' + A.dateAt(l.dl, false) + (match ? ' <span class="match">Cocok</span>' : '') + '</div></div><div class="row__actions">' + saveBtn(l) + '</div></div>';
   }
   /* an organisation role as plain text, e.g. "Sekretaris OSIS" */
   /* partner filters are selects; the shared change dispatcher calls these and rerenders */
@@ -107,6 +107,7 @@
     var feat = pub.filter(function (l) { return bm.indexOf(l.id) !== -1; })[0] || pub[0];
     var next = pub.filter(function (l) { return l !== feat; }).slice(0, 3);
     var rec = pub.filter(function (l) { return interestCats.indexOf(l.cat) !== -1 && l !== feat && next.indexOf(l) === -1; }).slice(0, 3);
+    var list = next.concat(rec).sort(function (a, b) { return a.dl - b.dl; });
     var teams = myTeams();
     var inv = A.S.invites.filter(function (i) { return i.to === m.id && i.status === 'pending'; })[0];
     var anns = annSorted().slice(0, 3);
@@ -139,11 +140,7 @@
 
 
     h += '<div class="split"><div class="stack"><div><div class="section-title"><h2>Deadline berikutnya</h2><a class="link small" href="#lomba">Semua lomba</a></div><div class="sheet sheet--compact">' +
-      next.map(function (l) {
-        return lrow(l);
-      }).join('') + '</div></div>';
-    h += '<div><div class="section-title"><h2>Cocok dengan minatmu</h2><a class="link small" href="#profil-edit">Atur minat</a></div>' +
-      (rec.length ? '<div class="sheet sheet--compact sheet--rec">' + rec.map(lrow).join('') + '</div>' : A.empty('sparkles', 'Belum ada rekomendasi.')) + '</div>';
+      (list.length ? list.map(function (l) { return lrow(l, interestCats.indexOf(l.cat) !== -1); }).join('') : A.empty('award', 'Belum ada lomba.', '<a class="link small" href="#lomba">Lihat semua lomba</a>')) + '</div></div>';
     if (fame) h += '<div><div class="section-title"><h2>Prestasi terbaru</h2><a class="link small" href="#wall">Wall of Fame</a></div><a class="famerow" href="#prestasi" data-act="view-entry" data-id="' + fame.id + '"><span class="famerow__res">' + A.sticker(A.resLabel(fame)) + '</span><span class="famerow__main"><strong>' + esc(fame.title) + '</strong><span class="small muted">' + fame.who.map(function (id) { return esc(A.stu(id).name); }).join(', ') + '</span></span>' + ic('arrow-up-right') + '</a></div>';
     h += '</div>';
 
@@ -159,7 +156,7 @@
   V.pengumuman = function () {
     var list = annSorted();
     return '<div class="container page">' + band('peach', 'megaphone', 'Pengumuman OSIS', list.length + ' pengumuman') +
-      '<div class="ann-list">' + (list.length ? list.map(annItem).join('') : A.empty('megaphone', 'Belum ada pengumuman.')) + '</div></div>';
+      '<div class="ann-list">' + (list.length ? list.map(annItem).join('') : A.empty('megaphone', 'Belum ada pengumuman.', '<a class="link small" href="#lomba">Lihat Info Lomba</a>')) + '</div></div>';
   };
 
   /* ---------- info lomba ---------- */
@@ -256,7 +253,7 @@
       '<div class="filters-line"><label class="sort"><span class="muted small">Keahlian</span><select class="input input--sm" data-act="skill-sel" aria-label="Keahlian"><option value="">Semua</option>' + skills.map(function (k) { return '<option' + (A.ui.skill === k ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>' +
       '<label class="sort"><span class="muted small">Kelas</span><select class="input input--sm" data-act="kelas-sel" aria-label="Kelas"><option value="">Semua</option>' + ['X', 'XI', 'XII'].map(function (k) { return '<option' + (A.ui.kelas === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' +
       '<span class="small muted">' + posts.length + ' posting</span></div>' +
-      (posts.length ? '<div class="pgrid">' + posts.map(pcard).join('') + '</div>' : A.empty('users', 'Belum ada posting dengan saringan ini.')) + '</div>';
+      (posts.length ? '<div class="pgrid">' + posts.map(pcard).join('') + '</div>' : A.empty('users', 'Belum ada posting dengan saringan ini.', '<button class="btn btn--secondary" type="button" data-act="partner-clear">Hapus saringan</button>')) + '</div>';
   };
 
   /* ---------- tim (chat) ---------- */
@@ -289,9 +286,9 @@
         var best = t.replies.some(function (r) { return r.best; });
         return '<div class="thread' + (t.pinned ? ' thread--pinned' : '') + '" data-subj="' + t.subj + '"><div class="thread__count' + (best ? ' thread__count--ok' : '') + '"><span class="figure figure--s">' + t.replies.length + '</span><div class="label">balasan</div></div>' +
           '<div><div class="thread__title"><a href="#forum-thread" data-act="view-thread" data-id="' + t.id + '">' + esc(t.title) + '</a></div><div class="tags">' + subjTag(t.subj, true) + (t.pinned ? '<span class="tag tag--hot">' + ic('pin') + 'Disematkan</span>' : '') + (best ? '<span class="answered">' + ic('check') + 'Terjawab</span>' : '') + '</div></div><span class="label">' + A.name(A.stu(t.author), true) + '</span></div>';
-      }).join('') : A.empty('message-circle', 'Belum ada pertanyaan di mapel ini.')) + '</div>' +
+      }).join('') : A.empty('message-circle', 'Belum ada pertanyaan di mapel ini.', '<button class="btn btn--secondary" type="button" data-act="new-thread">Tanyakan soal pertamamu</button>')) + '</div>' +
       '<aside class="stack">' +
-      '<div class="well"><h3>Pertanyaanmu</h3>' + (mine.length ? '<div class="members">' + mine.map(function (t) { return '<a class="member" href="#forum-thread" data-act="view-thread" data-id="' + t.id + '">' + subjTag(t.subj) + '<div><div class="post__name">' + esc(t.title) + '</div><div class="small muted">' + t.replies.length + ' balasan</div></div></a>'; }).join('') + '</div>' : '<p class="small muted" style="margin-top: var(--space-xs)">Belum ada.</p>') + '</div></aside></div></div>';
+      '<div class="well"><h3>Pertanyaanmu</h3>' + (mine.length ? '<div class="members">' + mine.map(function (t) { return '<a class="member" href="#forum-thread" data-act="view-thread" data-id="' + t.id + '">' + subjTag(t.subj) + '<div><div class="post__name">' + esc(t.title) + '</div><div class="small muted">' + t.replies.length + ' balasan</div></div></a>'; }).join('') + '</div>' : '<p class="small" style="margin-top: var(--space-xs)"><a class="link small" href="#forum" data-act="new-thread">Belum ada. Tanyakan soal pertamamu →</a></p>') + '</div></aside></div></div>';
   };
 
   V['forum-thread'] = function () {
@@ -310,7 +307,7 @@
       '<div class="tags" style="margin-bottom: var(--space-sm)">' + subjTag(t.subj, true) + (t.replies.some(function (r) { return r.best; }) ? '<span class="answered">' + ic('check') + 'Terjawab</span>' : '') + '</div>' +
       '<h1>' + esc(t.title) + '</h1><p class="thread-by">' + A.avatar(author) + A.name(author) + roleText(author) + '<span class="muted small">' + esc(author.kelas) + ', ' + esc(t.ago || 'baru saja') + '</span></p>' +
       '<p class="thread-body">' + esc(t.body) + '</p><div class="reply__actions"><button class="btn btn--quiet" type="button" aria-pressed="' + liked + '" data-act="like-thread" data-id="' + t.id + '">' + ic('heart') + t.likes.length + '</button></div>' +
-      '<h2 class="replies-h">' + t.replies.length + ' balasan</h2>' + (tops.length ? tops.map(reply).join('') : A.empty('message-circle', 'Belum ada balasan.')) +
+      '<h2 class="replies-h">' + t.replies.length + ' balasan</h2>' + (tops.length ? tops.map(reply).join('') : A.empty('message-circle', 'Belum ada balasan.', '<button class="btn btn--quiet" type="button" data-act="reply-focus">Tulis balasan</button>')) +
       '<form class="composer" data-form="reply" data-id="' + t.id + '"><label class="visually-hidden" for="balas">Tulis balasan</label><input class="input" id="balas" name="body" placeholder="Tulis balasan" autocomplete="off"><button class="btn btn--primary" type="submit">Kirim</button></form></div></div>';
   };
 
@@ -322,7 +319,7 @@
     return '<div class="container page">' + band('seni', 'bell', 'Notifikasi' + (unread ? ' <span class="phead__count">' + unread + '</span>' : ''), '', unread ? '<button class="btn btn--secondary" type="button" data-act="read-all">Tandai semua dibaca</button>' : '') +
       '<div class="split"><div class="notes">' + (list.length ? list.map(function (n) {
         return '<div class="note' + (n.read ? '' : ' note--unread') + '"><span class="note__icon tone-' + n.tone + '">' + ic(n.icon) + '</span><a class="note__text link" href="' + n.href + '" data-act="open-note" data-id="' + n.id + '">' + esc(n.text) + '</a><span class="mono small muted">' + esc(n.time) + '</span></div>';
-      }).join('') : A.empty('bell', 'Belum ada notifikasi.')) + '</div>' +
+      }).join('') : A.empty('bell', 'Belum ada notifikasi.', '<a class="link small" href="#lomba">Cari lomba</a>')) + '</div>' +
       '<aside class="well"><h3>Kirim notifikasi untuk</h3>' + [['Lomba baru sesuai minat', 1], ['Pengingat deadline', 1], ['Ajakan tim', 1], ['Balasan forum', 1], ['Pengumuman OSIS', 1], ['Wall of Fame', 0]].map(function (x) {
         return '<div class="setting"><div><strong>' + x[0] + '</strong></div><label class="switch"><input type="checkbox"' + (x[1] ? ' checked' : '') + ' aria-label="' + x[0] + '" data-act="pref"><span></span></label></div>';
       }).join('') + '</aside></div></div>';
