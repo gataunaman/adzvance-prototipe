@@ -1,22 +1,23 @@
 /* ADZVANCE prototype: state, helpers, routing. Plain script, no build step. */
 (function () {
-  var KEY = 'adzvance-demo-v5';
+  var KEY = 'adzvance-demo-v6';
   /* preview switch for the colourful app theme: ?theme=colour turns it on (remembered), ?theme=off clears it */
   (function () {
     var q = (location.search.match(/[?&]theme=([a-z]+)/) || [])[1], t;
     try { if (q === 'off') localStorage.removeItem('adz-theme'); else if (q) localStorage.setItem('adz-theme', q); t = localStorage.getItem('adz-theme'); } catch (e) { t = q !== 'off' ? q : null; }
     if (t === 'colour') document.documentElement.dataset.theme = 'colour';
   })();
-  var A = window.A ={ V: {}, ACT: {}, FORM: {}, ui: { filters: {}, q: '', subj: 'all', skill: null, kelas: null, viewUser: null, viewLomba: 'esai-energi', viewThread: 'th1', editLomba: null, menu: false } };
+  var A = window.A ={ V: {}, ACT: {}, FORM: {}, ui: { filters: {}, q: '', subj: 'all', skill: null, kelas: null, viewUser: null, viewLomba: 'esai-energi', viewThread: 'th1', editLomba: null, menu: false, authStep: 'identify', authNisn: '', authEmail: '' } };
+  A.DEMO_CODE = '123456'; // the prototype simulates the email: the code step arrives prefilled
 
   /* ---------- store ---------- */
   function load() {
-    try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); if (s && s.version === 5) return s; } } catch (e) {}
+    try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); if (s && s.version === 6) return s; } } catch (e) {}
     return window.SEED();
   }
   A.S = load();
   A.save = function () { try { localStorage.setItem(KEY, JSON.stringify(A.S)); } catch (e) {} };
-  A.reset = function () { try { localStorage.removeItem(KEY); } catch (e) {} A.S = window.SEED(); A.ui.filters = {}; A.ui.q = ''; A.toast('Demo dikembalikan ke awal'); A.go('#masuk'); A.render(true); };
+  A.reset = function () { try { localStorage.removeItem(KEY); } catch (e) {} A.S = window.SEED(); A.ui.filters = {}; A.ui.q = ''; A.ui.authStep = 'identify'; A.ui.authNisn = ''; A.ui.authEmail = ''; A.toast('Demo dikembalikan ke awal'); A.go('#masuk'); A.render(true); };
 
   /* ---------- helpers ---------- */
   A.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -136,6 +137,7 @@
 
   A.render = function (keepScroll) {
     var s = A.screenOf(), el = s.el;
+    if (s.id !== 'masuk') { A.ui.authStep = 'identify'; A.ui.authNisn = ''; A.ui.authEmail = ''; }
     var kind = el.classList.contains('screen--siswa') ? 'siswa' : el.classList.contains('screen--admin') ? 'admin' : el.classList.contains('screen--dev') ? 'dev' : el.classList.contains('screen--public') ? 'public' : 'auth';
     if (kind === 'public' && s.id === 'home' && A.S.me) return A.go('#beranda');
     if (kind === 'siswa' && !A.S.me && !(A.S.dev && s.id === 'orang')) {
@@ -194,7 +196,7 @@
     document.querySelectorAll('.side').forEach(function (sd) { sd.classList.remove('is-open'); });
     document.querySelectorAll('[data-fill="to-student"]').forEach(function (a) {
       var devOnly = A.S.dev && !m;
-      a.setAttribute('href', devOnly ? '#dev' : '#beranda');
+      a.setAttribute('href', devOnly ? '#dev-impor' : '#beranda');
       a.querySelector('span').textContent = devOnly ? 'Konsol developer' : 'Tampilan siswa';
     });
     document.querySelectorAll('[data-fill="pub-cta"]').forEach(function (c) {
@@ -208,5 +210,5 @@
   };
 
   window.addEventListener('hashchange', function () { A.render(); });
-  if (!location.hash) history.replaceState(null, '', A.S.me ? '#beranda' : A.S.dev ? '#dev' : '#home');
+  if (!location.hash) history.replaceState(null, '', A.S.me ? '#beranda' : A.S.dev ? '#dev-impor' : '#home');
 })();

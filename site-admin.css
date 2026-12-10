@@ -3,6 +3,12 @@
 /* sidebar */
 .side__tag, .side--dev .side__tag { padding: 0; background: none; color: var(--color-muted); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
 .side__tag svg { display: none; }
+/* the developer sidebar is an ink field: site.css resets .side to paper, so restore it here */
+.side--dev { background: var(--color-navy); border-right: 0; color: var(--color-on-ink); }
+.side--dev .side__tag { color: var(--color-accent); }
+.side--dev .side__nav a svg { color: var(--color-on-ink-muted) !important; }
+.side--dev .side__nav a[aria-current="page"] svg { color: var(--color-accent) !important; }
+.side--dev .side__foot { border-top-color: var(--color-navy-2); }
 .side__nav a { color: var(--color-ink-2); font-weight: 500; }
 .side__nav a svg { color: var(--color-muted) !important; }
 .side__nav a[aria-current="page"] { background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-rule); }

@@ -70,24 +70,53 @@
       h += '<a href="#pengumuman">' + ic('megaphone') + 'Pengumuman</a>';
       if (m.admin) h += '<a class="menu__admin" href="#admin">' + ic('shield-check') + 'Mode admin</a>';
     } else if (A.S.dev) {
-      h += '<a href="#dev">' + ic('terminal') + 'Konsol developer</a>';
+      h += '<a href="#dev-impor">' + ic('terminal') + 'Konsol developer</a>';
     }
     h += '<button type="button" data-act="logout">' + ic('log-out') + 'Keluar</button>';
     return h;
   };
 
-  /* ---------- login ---------- */
+  /* ---------- login: NISN + email → code → in; first login binds WhatsApp ---------- */
+  function otpField(id, max, attrs, val, name) {
+    val = val || '';
+    var boxes = '';
+    for (var i = 0; i < max; i++) boxes += '<i class="' + (i < val.length ? 'on' : '') + (i === Math.min(val.length, max - 1) ? ' cur' : '') + '">' + (val[i] || '') + '</i>';
+    return '<div class="otp"><input class="otp__input" id="' + id + '" name="' + (name || id) + '" type="text" inputmode="numeric" maxlength="' + max + '" pattern="[0-9]{' + max + '}" data-otp ' + attrs + (val ? ' value="' + val + '"' : '') + '>' +
+      '<div class="otp__boxes' + (max === 6 ? ' otp__boxes--code' : '') + (val.length === max ? ' is-full' : '') + '" aria-hidden="true">' + boxes + '</div></div>';
+  }
+  function demoAccounts() {
+    var list = A.S.students.slice(0, 4).concat(A.S.students.filter(function (s) { return s.activated === false; }));
+    return '<details class="demo-accounts"><summary>Akun demo</summary><ul>' +
+      list.map(function (s) {
+        return '<li><button type="button" data-act="fill-login" data-id="' + s.id + '"><span class="demo-acc__name">' + esc(s.name) + (s.ketua ? ' (Ketua OSIS)' : '') + '</span>' +
+          '<span class="demo-acc__meta">' + esc(s.nisn) + ' · ' + esc(s.email) + (s.activated === false ? ' · belum aktivasi' : '') + '</span></button></li>';
+      }).join('') + '</ul></details>';
+  }
   V.masuk = function () {
-    return '<div class="auth"><div class="auth__main"><form class="auth__form" data-form="login" novalidate>' +
-      '<a class="brand brand--pub auth__brand" href="#home"><span class="crest"><img src="img/adzkia-logo.png" alt=""></span>ADZVANCE</a><h1 class="auth__title">Masuk</h1>' +
-      '<div class="field"><label for="nisn">NISN</label><div class="otp"><input class="otp__input" id="nisn" name="nisn" inputmode="numeric" autocomplete="username" maxlength="10" aria-describedby="login-status">' +
-      '<div class="otp__boxes" aria-hidden="true"><i class="cur"></i>' + new Array(10).join('<i></i>') + '</div></div></div>' +
-      '<div class="field"><label for="pass">Kata sandi</label><input class="input" id="pass" name="pass" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password"></div>' +
+    var step = A.ui.authStep || 'identify';
+    var brand = '<a class="brand brand--pub auth__brand" href="#home"><span class="crest"><img src="img/adzkia-logo.png" alt=""></span>ADZVANCE</a>';
+    if (step === 'code') {
+      return '<div class="auth"><div class="auth__main"><form class="auth__form" data-form="verify" novalidate>' + brand +
+        '<h1 class="auth__title">Kode verifikasi</h1><p class="auth__sub">' + esc(A.ui.authEmail) + '</p>' +
+        '<div class="field"><label for="vcode">Kode 6 angka</label>' + otpField('vcode', 6, 'autocomplete="one-time-code" aria-describedby="login-status"', A.DEMO_CODE, 'code') + '</div>' +
+        '<p class="status" id="login-status" aria-live="polite"></p>' +
+        '<button class="btn btn--primary btn--block" type="submit">Masuk</button>' +
+        '<button class="btn btn--quiet btn--block auth__back" type="button" data-act="auth-back">Ganti email</button></form></div></div>';
+    }
+    if (step === 'biodata') {
+      return '<div class="auth"><div class="auth__main"><form class="auth__form" data-form="activate" novalidate>' + brand +
+        '<h1 class="auth__title">Aktifkan akun</h1>' +
+        '<div class="field"><label for="wa">Nomor WhatsApp</label><input class="input" id="wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="login-status"></div>' +
+        '<div class="field"><label for="bind-email">Email ' + ic('lock', 'lock-ic') + '</label><input class="input" id="bind-email" value="' + esc(A.ui.authEmail) + '" disabled></div>' +
+        '<p class="status" id="login-status" aria-live="polite"></p>' +
+        '<button class="btn btn--primary btn--block" type="submit">Aktifkan</button></form></div></div>';
+    }
+    return '<div class="auth"><div class="auth__main"><form class="auth__form" data-form="login" novalidate>' + brand +
+      '<h1 class="auth__title">Masuk</h1>' +
+      '<div class="field"><label for="nisn">NISN</label>' + otpField('nisn', 10, 'autocomplete="username" aria-describedby="login-status"', A.ui.authNisn) + '</div>' +
+      '<div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" value="' + esc(A.ui.authEmail) + '" aria-describedby="login-status"></div>' +
       '<p class="status" id="login-status" aria-live="polite"></p>' +
-      '<button class="btn btn--primary btn--block" type="submit">Masuk</button>' +
-      '<details class="demo-accounts"><summary>Akun demo</summary><ul>' +
-      A.S.students.slice(0, 4).map(function (s) { return '<li><button type="button" data-act="fill-login" data-id="' + s.id + '">' + esc(s.name) + (s.ketua ? ' (Ketua OSIS)' : '') + '</button></li>'; }).join('') +
-      '</ul></details></form></div></div>';
+      '<button class="btn btn--primary btn--block" type="submit">Lanjut</button>' + demoAccounts() + '</form></div></div>';
   };
 
   /* ---------- beranda ---------- */
@@ -256,21 +285,39 @@
       (posts.length ? '<div class="pgrid">' + posts.map(pcard).join('') + '</div>' : A.empty('users', 'Belum ada posting dengan saringan ini.', '<button class="btn btn--secondary" type="button" data-act="partner-clear">Hapus saringan</button>')) + '</div>';
   };
 
-  /* ---------- tim (chat) ---------- */
+  /* ---------- tim: one workspace, no message feed ---------- */
+  function fileSize(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
   V.tim = function () {
     var teams = myTeams(), t = teams.find(function (x) { return x.id === A.ui.viewTeam; }) || teams[0];
     if (!t) return '<div class="container page">' + band('tek', 'users', 'Tim', '') + A.empty('users', 'Kamu belum punya tim.', '<a class="btn btn--primary" href="#partner">Cari partner</a>') + '</div>';
-    var l = A.lomba(t.lomba);
+    var l = A.lomba(t.lomba), done = t.checklist.filter(function (c) { return c.done; }).length;
+    var members = t.members.map(function (id) {
+      var s = A.stu(id);
+      return '<div class="member">' + A.avatar(s) + '<div><div class="post__name">' + A.name(s) + '</div><div class="small muted">' + esc(s.kelas) + (id === A.S.me ? ' · Kamu' : '') + '</div></div></div>';
+    }).join('');
     return '<div class="container page"><header class="phead"><div><h1>' + esc(t.name) + '</h1><p class="phead__sub">' + lombaLink(l) + '</p></div>' + (teams.length > 1 ? '<div class="chips">' + teams.map(function (x) { return '<button class="chip" type="button" aria-pressed="' + (x === t) + '" data-act="view-team" data-id="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div>' : '') + '</header>' +
-      '<div class="chat"><div><p class="chat__notice">Chat ini dapat ditinjau pengelola platform.</p><div class="chat__log">' +
-      t.messages.map(function (msg, i) {
-        var s = A.stu(msg.from), me = msg.from === A.S.me;
-        return '<div class="msg' + (me ? ' msg--me' : '') + '">' + A.avatar(s) + '<div class="msg__main"><div class="msg__meta"><span class="msg__who">' + (me ? 'Kamu' : A.name(s)) + '</span><span class="msg__time">' + msg.time + '</span>' +
-          (me ? '' : '<details class="more msg__more"><summary class="icon-btn" aria-label="Aksi pesan">' + ic('ellipsis') + '</summary><div class="more__menu"><button type="button" data-act="report-msg" data-id="' + t.id + ':' + i + '">' + ic('flag') + 'Laporkan</button></div></details>') + '</div>' +
-          '<div class="msg__bubble"><p class="msg__body">' + esc(msg.text) + '</p>' + (msg.file ? '<div class="file"><span class="file__ext">DOC</span><span>' + esc(msg.file) + '</span></div>' : '') + '</div></div></div>';
-      }).join('') + '</div><form class="composer" data-form="chat" data-id="' + t.id + '"><label class="visually-hidden" for="pesan">Tulis pesan</label><button class="btn btn--quiet" type="button" data-act="attach">' + ic('paperclip') + 'Lampirkan</button><input class="input" id="pesan" name="text" placeholder="Tulis pesan" autocomplete="off"><button class="btn btn--primary" type="submit">Kirim</button></form></div>' +
-      '<aside><div class="section-title"><h2 style="font-size: var(--text-lg)">Anggota, ' + t.members.length + '</h2></div><div class="members">' +
-      t.members.map(function (id) { var s = A.stu(id); return '<div class="member">' + A.avatar(s) + '<div><div class="post__name">' + A.name(s) + '</div><div class="small">' + (id === A.S.me ? '<span class="muted">Kamu</span>' : '<a class="link" href="#tim" data-act="wa" data-id="' + id + '">' + ic('phone') + ' WhatsApp</a>') + '</div></div></div>'; }).join('') + '</div></aside></div></div>';
+      '<div class="workspace"><div class="workspace__main">' +
+      '<section class="detail-deadline workspace__deadline"><span class="label">Pendaftaran ditutup</span><span class="figure">' + l.dl + ' hari</span><span class="mono">' + A.dateAt(l.dl) + ', 23.59 WIB</span><a class="btn btn--primary" href="#lomba-detail" data-act="view-lomba" data-id="' + l.id + '">' + ic('award') + 'Lihat lomba</a></section>' +
+      '<section class="ws-block"><div class="ws-block__head"><h2>Checklist</h2><span class="label">' + done + '/' + t.checklist.length + '</span></div><ul class="checklist">' +
+      (t.checklist.length ? t.checklist.map(function (c) {
+        return '<li class="checkitem' + (c.done ? ' is-done' : '') + '"><label class="check"><input type="checkbox" data-act="team-check-toggle" data-id="' + t.id + ':' + c.id + '"' + (c.done ? ' checked' : '') + '><span>' + esc(c.text) + '</span></label></li>';
+      }).join('') : '<li class="small muted">Belum ada tugas.</li>') + '</ul>' +
+      '<form class="ws-add" data-form="team-check" data-id="' + t.id + '"><label class="visually-hidden" for="task">Tugas baru</label><input class="input" id="task" name="text" maxlength="80" required><button class="btn btn--secondary" type="submit">' + ic('plus') + 'Tambah</button></form></section>' +
+      '<section class="ws-block"><div class="ws-block__head"><h2>Berkas</h2><span class="label">10 MB</span></div><ul class="files">' +
+      (t.files.length ? t.files.map(function (f) {
+        return '<li class="file-row">' + ic('file-text') + '<span class="file-row__name">' + esc(f.name) + '</span><span class="mono small muted">' + fileSize(f.size) + '</span></li>';
+      }).join('') : '<li class="small muted">Belum ada berkas.</li>') + '</ul>' +
+      '<label class="dropzone">' + ic('upload') + '<span>Unggah dokumen</span><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" data-act="team-file" data-id="' + t.id + '" hidden></label></section>' +
+      '</div><aside class="workspace__side">' +
+      '<section class="ws-block"><div class="ws-block__head"><h2>Grup WhatsApp tim</h2></div>' +
+      (t.waGroup ? '<a class="ws-link" href="' + esc(t.waGroup) + '" target="_blank" rel="noopener">' + esc(t.waGroup.replace(/^https?:\/\//, '')) + '</a>' : '') +
+      '<form class="ws-add" data-form="team-wa" data-id="' + t.id + '"><label class="visually-hidden" for="wa-group">Tautan grup WhatsApp</label><input class="input" id="wa-group" name="link" type="text" inputmode="url" value="' + esc(t.waGroup || '') + '"><button class="btn btn--secondary" type="submit">Simpan</button></form></section>' +
+      '<section class="ws-block"><div class="ws-block__head"><h2>Anggota</h2><span class="label">' + t.members.length + '</span></div><div class="members">' + members + '</div></section>' +
+      '<section class="ws-block"><button class="btn btn--quiet is-danger" type="button" data-act="report-team" data-id="' + t.id + '">' + ic('flag') + 'Laporkan tim</button></section>' +
+      '</aside></div></div>';
   };
 
   /* ---------- forum ---------- */
@@ -354,8 +401,7 @@
         return '<div class="skill"><span class="skill__name">' + esc(k) + '</span><span class="small muted">' + (by.length ? 'Didukung ' + by.length + ' teman' : 'Belum ada dukungan') + '</span>' + (!own && viewer ? '<button class="btn btn--quiet" type="button" aria-pressed="' + mine + '" data-act="endorse" data-id="' + s.id + '" data-val="' + esc(k) + '">' + ic(mine ? 'thumbs-up' : 'plus') + (mine ? 'Didukung' : 'Dukung') + '</button>' : '') + '</div>';
       }).join('') + '</div>' + (s.interests.length ? '<p class="minat-label">Minat</p><div class="tags">' + s.interests.map(function (i) { var k = Object.keys(A.S.cats).find(function (c) { return A.S.cats[c].name === i; }); return '<span class="tag' + (k ? ' tag--' + k : '') + '">' + esc(i) + '</span>'; }).join('') + '</div>' : '') : '',
       organisasi: s.orgs.length ? '<ul class="org-list">' + s.orgs.map(function (o) { var g = A.S.orgs[o[0]] || { name: o[0] }; return '<li>' + esc(o[1] + ' ' + g.name) + '</li>'; }).join('') + '</ul>' : '',
-      tautan: '<div class="links">' + (s.linkedin && s.showLinkedin ? '<div class="links__row"><span>' + ic('linkedin') + ' LinkedIn</span><span class="link">' + esc(s.linkedin) + '</span></div>' : '') +
-        ((own || mate) && s.wa ? '<div class="links__row"><span>' + ic('phone') + ' WhatsApp</span><span class="link">' + esc(s.wa) + '</span></div>' : '') + '</div>'
+      tautan: s.linkedin && s.showLinkedin ? '<div class="links"><div class="links__row"><span>' + ic('linkedin') + ' LinkedIn</span><span class="link">' + esc(s.linkedin) + '</span></div></div>' : ''
     };
     var body = s.order.filter(function (k) { return s.hidden.indexOf(k) === -1 && sec[k]; }).map(function (k) { return '<section class="pblock pblock--' + k + '"><h2>' + SECTIONS[k] + '</h2>' + (k === 'prestasi' ? A.stamp('Diverifikasi OSIS', 'pblock__stamp') : '') + sec[k] + '</section>'; }).join('');
     var banner = s.bannerImg ? ' style="background-image:url(' + s.bannerImg + ')"' : '';
@@ -407,8 +453,7 @@
       '<div class="stack"><section class="edit-card"><h2>Bagian profil</h2><ol class="order">' +
       s.order.map(function (k, i) { var hid = s.hidden.indexOf(k) !== -1; return '<li class="' + (hid ? 'is-hidden' : '') + '"><span>' + SECTIONS[k] + '</span><span class="order__btns"><button class="icon-btn" type="button" data-act="sec-up" data-val="' + k + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Naikkan">' + ic('chevron-up') + '</button><button class="icon-btn" type="button" data-act="sec-down" data-val="' + k + '"' + (i === s.order.length - 1 ? ' disabled' : '') + ' aria-label="Turunkan">' + ic('chevron-down') + '</button><label class="switch switch--s"><input type="checkbox"' + (hid ? '' : ' checked') + ' data-act="sec-toggle" data-val="' + k + '" aria-label="Tampilkan ' + SECTIONS[k] + '"><span></span></label></span></li>'; }).join('') + '</ol></section>' +
       '<section class="edit-card"><h2>Tautan</h2><div class="field"><label for="pe-li">LinkedIn</label><input class="input" id="pe-li" value="' + esc(s.linkedin) + '" data-bind="linkedin"></div>' +
-      '<div class="setting"><div><strong>Tampilkan LinkedIn</strong></div><label class="switch"><input type="checkbox"' + (s.showLinkedin ? ' checked' : '') + ' data-act="show-li" aria-label="Tampilkan LinkedIn"><span></span></label></div>' +
-      '<div class="field"><label for="pe-wa">WhatsApp</label><input class="input" id="pe-wa" inputmode="tel" value="' + esc(s.wa) + '" data-bind="wa"></div></section>' +
+      '<div class="setting"><div><strong>Tampilkan LinkedIn</strong></div><label class="switch"><input type="checkbox"' + (s.showLinkedin ? ' checked' : '') + ' data-act="show-li" aria-label="Tampilkan LinkedIn"><span></span></label></div></section>' +
       '<section class="edit-card"><h2>Wall of Fame</h2><div class="setting"><div><strong>Tampilkan saya di Wall of Fame publik</strong></div><label class="switch"><input type="checkbox"' + (s.fameHidden ? '' : ' checked') + ' data-act="fame-public" aria-label="Tampilkan saya di Wall of Fame publik"><span></span></label></div></section></div></div></div>';
   };
 })();

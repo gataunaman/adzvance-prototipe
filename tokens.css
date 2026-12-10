@@ -17,6 +17,7 @@
   --cat-debat-bg: oklch(94% 0.050 150); --cat-debat: oklch(44% 0.120 150);
   --cat-tek-bg: oklch(94% 0.045 195); --cat-tek: oklch(45% 0.090 200);
   --cat-seni-bg: oklch(94% 0.040 355); --cat-seni: oklch(48% 0.170 0);
+  --cat-keagamaan-bg: oklch(94% 0.045 85); --cat-keagamaan: oklch(42% 0.095 85);
   --color-ink: oklch(21% 0.020 45); --color-ink-2: oklch(29% 0.020 45); --color-muted: oklch(48% 0.016 50);
   --color-rule: oklch(88% 0.010 55); --color-rule-2: oklch(29% 0.020 45);
   --color-accent: oklch(71% 0.190 45); --color-accent-ink: oklch(21% 0.020 45); --color-accent-deep: oklch(55% 0.170 40);

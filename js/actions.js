@@ -9,14 +9,14 @@
   function readFile(input, cb) { var f = input.files && input.files[0]; if (!f) return; if (f.size > 2 * 1024 * 1024) { A.toast('Maksimal 2 MB'); return; } var r = new FileReader(); r.onload = function () { cb(r.result); }; r.readAsDataURL(f); }
 
   /* ---------- session ---------- */
-  ACT.logout = function () { S().me = null; S().dev = false; A.go('#masuk'); A.toast('Keluar'); return false; };
+  ACT.logout = function () { S().me = null; S().dev = false; A.ui.authStep = 'identify'; A.ui.authNisn = ''; A.ui.authEmail = ''; A.go('#masuk'); A.toast('Keluar'); return false; };
   ACT.demo = function (el) {
     var v = el.dataset.val;
     if (v === 'siswa') { S().me = 'rizky'; S().dev = false; A.go('#beranda'); }
     else if (v === 'admin') { S().me = S().students.find(function (s) { return s.ketua; }).id; S().dev = false; A.go('#admin'); }
-    else if (v === 'dev') { S().me = null; S().dev = true; A.go('#dev'); }
+    else if (v === 'dev') { S().me = null; S().dev = true; A.go('#dev-impor'); }
     else if (v === 'publik') { S().me = null; S().dev = false; A.go('#home'); }
-    else { S().me = null; S().dev = false; A.go('#masuk'); }
+    else { S().me = null; S().dev = false; A.ui.authStep = 'identify'; A.go('#masuk'); }
     return false;
   };
   ACT.reset = function () { A.reset(); return false; };
@@ -39,25 +39,60 @@
   };
   ACT['side-toggle'] = function (el) { el.closest('.side').classList.toggle('is-open'); return false; };
   ACT.menu = function (el) { var m = document.getElementById('me-menu'); var open = m.hidden; m.hidden = !open; el.setAttribute('aria-expanded', String(open)); return false; };
-  ACT['fill-login'] = function (el) { var s = A.stu(el.dataset.id); var f = document.querySelector('[data-form="login"]'); f.elements['nisn'].value = s.nisn; f.elements['pass'].value = s.nisn.slice(-4); meter(f.elements['nisn']); return false; };
+  ACT['fill-login'] = function (el) {
+    var s = A.stu(el.dataset.id), f = document.querySelector('[data-form="login"]'); if (!s || !f) return false;
+    A.ui.authNisn = s.nisn; A.ui.authEmail = s.email || '';
+    f.elements['nisn'].value = s.nisn; f.elements['email'].value = s.email || '';
+    meter(f.elements['nisn']);
+    var st = document.getElementById('login-status'); if (st) { st.textContent = ''; st.className = 'status'; }
+    return false;
+  };
+  function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
   FORM.login = function (f) {
-    var nisn = f.elements['nisn'].value.trim(), pass = f.elements['pass'].value.trim(), st = document.getElementById('login-status');
+    var nisn = f.elements['nisn'].value.trim(), email = f.elements['email'].value.trim(), st = document.getElementById('login-status');
     var s = S().students.find(function (x) { return x.nisn === nisn; });
     st.className = 'status status--bad';
     if (!/^\d{10}$/.test(nisn)) { st.textContent = 'NISN harus 10 angka.'; f.elements['nisn'].setAttribute('aria-invalid', 'true'); f.elements['nisn'].focus(); return; }
     if (!s) { st.textContent = 'NISN tidak ada di daftar siswa Adzkia. Hubungi OSIS.'; f.elements['nisn'].setAttribute('aria-invalid', 'true'); return; }
     if (!s.active) { st.textContent = 'Akun ini dinonaktifkan. Hubungi OSIS.'; return; }
-    if (pass !== nisn.slice(-4)) { st.textContent = 'Kata sandi salah. Gunakan 4 angka terakhir NISN.'; f.elements['pass'].setAttribute('aria-invalid', 'true'); f.elements['pass'].focus(); return; }
-    S().me = s.id; S().dev = false; A.go('#beranda'); A.toast('Masuk');
+    if (!emailOk(email)) { st.textContent = 'Email tidak valid. Periksa penulisannya.'; f.elements['email'].setAttribute('aria-invalid', 'true'); f.elements['email'].focus(); return; }
+    if (s.activated !== false && String(s.email || '').toLowerCase() !== email.toLowerCase()) {
+      st.textContent = 'Email tidak cocok dengan akun ini. Periksa email atau hubungi OSIS.';
+      f.elements['email'].setAttribute('aria-invalid', 'true'); f.elements['email'].focus(); return;
+    }
+    A.ui.authNisn = nisn; A.ui.authEmail = email; A.ui.authStep = 'code'; A.render();
   };
+  FORM.verify = function (f) {
+    var code = f.elements['code'].value.trim(), st = document.getElementById('login-status');
+    st.className = 'status status--bad';
+    if (!/^\d{6}$/.test(code)) { st.textContent = 'Kode 6 angka.'; f.elements['code'].setAttribute('aria-invalid', 'true'); f.elements['code'].focus(); return; }
+    if (code !== A.DEMO_CODE) { st.textContent = 'Kode salah. Periksa email.'; f.elements['code'].setAttribute('aria-invalid', 'true'); f.elements['code'].focus(); return; }
+    var s = S().students.find(function (x) { return x.nisn === A.ui.authNisn; });
+    if (!s) { A.ui.authStep = 'identify'; A.render(); return; }
+    if (s.activated === false) { A.ui.authStep = 'biodata'; A.render(); return; }
+    S().me = s.id; S().dev = false; A.ui.authStep = 'identify'; A.ui.authNisn = ''; A.ui.authEmail = '';
+    A.go('#beranda'); A.toast('Masuk');
+  };
+  FORM.activate = function (f) {
+    var wa = f.elements['wa'].value.trim(), st = document.getElementById('login-status'), digits = wa.replace(/[\s().-]/g, '');
+    st.className = 'status status--bad';
+    if (!/^(?:\+?62|0)8\d{7,12}$/.test(digits)) { st.textContent = 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.'; f.elements['wa'].setAttribute('aria-invalid', 'true'); f.elements['wa'].focus(); return; }
+    var s = S().students.find(function (x) { return x.nisn === A.ui.authNisn; });
+    if (!s) { A.ui.authStep = 'identify'; A.render(); return; }
+    s.wa = wa; s.email = A.ui.authEmail; s.activated = true;
+    S().me = s.id; S().dev = false; A.ui.authStep = 'identify'; A.ui.authNisn = ''; A.ui.authEmail = '';
+    A.go('#beranda'); A.toast('Akun aktif');
+  };
+  ACT['auth-back'] = function () { A.ui.authStep = 'identify'; A.render(); return false; };
   function meter(input) {
-    var v = input.value.replace(/\D/g, '').slice(0, 10); input.value = v; input.removeAttribute('aria-invalid');
+    var max = +(input.getAttribute('maxlength') || 10);
+    var v = input.value.replace(/\D/g, '').slice(0, max); input.value = v; input.removeAttribute('aria-invalid');
     var m = input.parentNode.querySelector('.otp__boxes'); if (!m) return;
-    m.querySelectorAll('i').forEach(function (t, i) { t.textContent = v[i] || ''; t.classList.toggle('on', i < v.length); t.classList.toggle('cur', i === Math.min(v.length, 9)); });
-    m.classList.toggle('is-full', v.length === 10);
+    m.querySelectorAll('i').forEach(function (t, i) { t.textContent = v[i] || ''; t.classList.toggle('on', i < v.length); t.classList.toggle('cur', i === Math.min(v.length, max - 1)); });
+    m.classList.toggle('is-full', v.length === max);
   }
   FORM['dev-login'] = function () { A.go('#dev-2fa'); };
-  FORM['dev-2fa'] = function () { S().me = null; S().dev = true; A.audit('Masuk ke konsol', 'Developer'); A.go('#dev'); A.toast('Masuk'); };
+  FORM['dev-2fa'] = function () { S().me = null; S().dev = true; A.audit('Masuk ke konsol', 'Developer'); A.go('#dev-impor'); A.toast('Masuk'); };
 
   /* ---------- generic ---------- */
   ACT['close-sheet'] = function () { A.closeSheet(); return false; };
@@ -141,24 +176,41 @@
   ACT['invite-accept'] = function (el) {
     var inv = byId(S().invites, el.dataset.id), l = A.lomba(inv.lomba), from = A.stu(inv.from); inv.status = 'accepted';
     var t = S().teams.find(function (x) { return x.lomba === inv.lomba; });
-    if (!t) { t = { id: A.uid('t'), name: 'Tim ' + l.title.split(' ').slice(0, 2).join(' '), lomba: inv.lomba, members: [inv.from], messages: [] }; S().teams.push(t); }
+    if (!t) { t = { id: A.uid('t'), name: 'Tim ' + l.title.split(' ').slice(0, 2).join(' '), lomba: inv.lomba, members: [inv.from], waGroup: '', checklist: [], files: [] }; S().teams.push(t); }
     if (t.members.indexOf(S().me) === -1) t.members.push(S().me);
-    t.messages.push({ from: inv.from, text: 'Selamat datang di tim! Kapan bisa latihan?', time: A.now() });
     A.notify(inv.from, { icon: 'circle-check', tone: 'debat', text: me().name + ' menerima ajakan timmu.', href: '#tim' });
     A.ui.viewTeam = t.id; A.toast('Bergabung');
   };
   ACT['invite-decline'] = function (el) { byId(S().invites, el.dataset.id).status = 'declined'; A.toast('Ajakan ditolak'); };
-  FORM.chat = function (f, id) {
-    var text = f.elements['text'].value.trim(); if (!text) return;
-    byId(S().teams, id).messages.push({ from: S().me, text: text, time: A.now() }); A.rerender();
-    var i = document.getElementById('pesan'); if (i) i.focus();
+  ACT['team-check-toggle'] = function (el) {
+    var p = pair(el.dataset.id), t = byId(S().teams, p[0]), c = t && t.checklist.find(function (x) { return x.id === p[1]; });
+    if (c) c.done = el.checked;
   };
-  ACT.attach = function () { A.toast('Lampiran (demo)'); return false; };
-  ACT.wa = function (el) { A.toast('Membuka WhatsApp ' + A.stu(el.dataset.id).name.split(' ')[0] + ' (demo)'); return false; };
-  ACT['report-msg'] = function (el) {
-    var p = pair(el.dataset.id), t = byId(S().teams, p[0]), m = t.messages[+p[1]];
-    S().reports.unshift({ id: A.uid('rp'), kind: 'chat', where: t.name, by: S().me, text: m.text, status: 'open' });
-    A.toast('Dilaporkan'); return false;
+  FORM['team-check'] = function (f, id) {
+    var text = f.elements['text'].value.trim(); if (!text) return false;
+    byId(S().teams, id).checklist.push({ id: A.uid('c'), text: text, done: false });
+    A.rerender(); A.toast('Ditambah');
+  };
+  FORM['team-wa'] = function (f, id) {
+    var link = f.elements['link'].value.trim(); if (!/^https?:\/\//.test(link)) link = 'https://' + link;
+    if (!/^https?:\/\/[^\s/]+\.[^\s]+/.test(link)) { A.toast('Tautan salah'); return false; }
+    byId(S().teams, id).waGroup = link; A.rerender(); A.toast('Disimpan');
+  };
+  ACT['team-file'] = function (el) {
+    var f = el.files && el.files[0], t = byId(S().teams, el.dataset.id); if (!f || !t) return false;
+    if (!/\.(pdf|docx?|pptx?|xlsx?|txt)$/i.test(f.name)) { A.toast('Dokumen saja'); el.value = ''; return false; }
+    if (f.size > 10 * 1024 * 1024) { A.toast('Maksimal 10 MB'); el.value = ''; return false; }
+    t.files.push({ id: A.uid('f'), name: f.name, size: f.size, by: S().me }); A.toast('Terunggah');
+  };
+  ACT['report-team'] = function (el) {
+    var t = byId(S().teams, el.dataset.id);
+    A.sheet('Laporkan tim', '<p class="muted">' + esc(t.name) + '</p><div class="field"><label for="rt">Alasan</label><textarea class="input" id="rt" name="reason" required rows="4"></textarea></div>', 'report-team:' + t.id, 'Kirim');
+    return false;
+  };
+  FORM['report-team'] = function (f, id) {
+    var t = byId(S().teams, id);
+    S().reports.unshift({ id: A.uid('rp'), kind: 'team', where: t.name, by: S().me, text: f.elements['reason'].value.trim(), status: 'open' });
+    A.toast('Dilaporkan'); return true;
   };
 
   /* ---------- forum ---------- */
@@ -343,7 +395,6 @@
     A.audit('Menghapus konten yang dilaporkan', r.where); A.toast('Konten dihapus');
   };
   ACT['report-dismiss'] = function (el) { var r = byId(S().reports, el.dataset.id); if (r) { r.status = 'dismissed'; A.audit('Menutup laporan', r.where); } A.toast('Laporan ditutup'); };
-  ACT['forward-osis'] = function () { A.audit('Meneruskan laporan ke admin', 'Tim Debat XII'); A.toast('Diteruskan'); return false; };
   ACT['thread-pin'] = function (el) { var t = thread(el.dataset.id); t.pinned = !t.pinned; A.audit(t.pinned ? 'Menyematkan topik' : 'Melepas sematan topik', t.title); A.toast(t.pinned ? 'Disematkan' : 'Sematan dilepas'); };
   ACT['thread-del'] = function (el) { var t = thread(el.dataset.id); if (!confirm('Hapus topik "' + t.title + '"?')) return false; S().threads = S().threads.filter(function (x) { return x !== t; }); A.audit('Menghapus topik', t.title); A.toast('Topik dihapus'); };
   ACT['thread-edit'] = function (el) { var t = thread(el.dataset.id); A.sheet('Ubah judul topik', '<div class="field"><label for="te-t">Judul</label><input class="input" id="te-t" name="title" required value="' + esc(t.title) + '"></div>', 'thread-edit:' + t.id); return false; };
@@ -477,7 +528,6 @@
     return false;
   };
   FORM.ketua = function (f) { S().students.forEach(function (s) { s.ketua = false; }); var s = A.stu(f.elements['who'].value); s.ketua = true; s.admin = true; if (!s.orgs.some(function (o) { return o[0] === 'osis' && o[1] === 'Ketua'; })) s.orgs.unshift(['osis', 'Ketua']); A.audit('Mengganti Ketua OSIS', s.name); A.toast(s.name + ' sekarang Ketua OSIS'); return true; };
-  ACT['dev-team'] = function (el) { A.ui.devTeam = el.dataset.id; if (el.dataset.id !== 'reported') A.audit('Membuka chat tim', byId(S().teams, el.dataset.id).name); A.rerender(); return false; };
   ACT['run-crawler'] = function () {
     var n = { id: A.uid('l'), title: 'Lomba Infografis Hari Bumi Pelajar', org: 'Komunitas Bumi Lestari', cat: 'seni', form: 'Online', level: 'Nasional', fee: 0, dl: 28, source: 'Google', jenjangNote: 'SMA, SMK', filter: 'ok' };
     n.status = S().settings.publishMode === 'auto' ? 'published' : 'queue'; S().lomba.push(n);
@@ -515,7 +565,7 @@
   });
   document.addEventListener('input', function (e) {
     var el = e.target;
-    if (el.id === 'nisn') return meter(el);
+    if (el.matches('[data-otp]')) return meter(el);
     if (el.dataset.bind) { me()[el.dataset.bind] = el.value; A.save(); return; }
     var act = el.dataset.act;
     if (act === 'search' || act === 'user-search') {

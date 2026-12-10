@@ -310,11 +310,13 @@ textarea.input { min-height: 96px; resize: vertical; }
 .tag--debat { background: var(--cat-debat-bg); border-color: var(--cat-debat-bg); color: var(--cat-debat); }
 .tag--tek { background: var(--cat-tek-bg); border-color: var(--cat-tek-bg); color: var(--cat-tek); }
 .tag--seni { background: var(--cat-seni-bg); border-color: var(--cat-seni-bg); color: var(--cat-seni); }
+.tag--keagamaan { background: var(--cat-keagamaan-bg); border-color: var(--cat-keagamaan-bg); color: var(--cat-keagamaan); }
 .poster--sains { background: var(--cat-sains-bg); color: var(--cat-sains); }
 .poster--esai { background: var(--cat-esai-bg); color: var(--cat-esai); }
 .poster--debat { background: var(--cat-debat-bg); color: var(--cat-debat); }
 .poster--tek { background: var(--cat-tek-bg); color: var(--cat-tek); }
 .poster--seni { background: var(--cat-seni-bg); color: var(--cat-seni); }
+.poster--keagamaan { background: var(--cat-keagamaan-bg); color: var(--cat-keagamaan); }
 .row__days .figure, .card__days .figure { color: var(--color-accent-deep); }
 .row--hot .row__days .figure { color: var(--color-accent-ink); }
 

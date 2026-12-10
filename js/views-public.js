@@ -154,9 +154,9 @@
   V.privasi = function () {
     var s = [
       ['Siapa kami', 'ADZVANCE dikelola OSIS SMA Islam Plus Adzkia Medan untuk siswa sekolah ini. Akun dibuat dari daftar NISN sekolah; tidak ada pendaftaran terbuka.'],
-      ['Data yang kami simpan', 'Nama, NISN, kelas, dan isi profil yang diisi siswa sendiri: foto, bio, minat, keahlian, dan tautan. Untuk lomba: lomba yang diikuti, hasilnya, serta bukti dan sertifikat yang diunggah untuk verifikasi.'],
+      ['Data yang kami simpan', 'Nama, NISN, kelas, email, nomor WhatsApp, dan isi profil yang diisi siswa sendiri: foto, bio, minat, keahlian, dan tautan. Untuk lomba: lomba yang diikuti, hasilnya, serta bukti dan sertifikat yang diunggah untuk verifikasi.'],
       ['Yang tampil untuk publik', 'Hanya prestasi yang sudah diverifikasi OSIS: nama siswa, kelas, nama lomba, tingkat, hasil, dan foto prestasi jika ada. Profil siswa hanya tampil untuk publik jika siswa sendiri menyalakan tautan publiknya.'],
-      ['Yang tidak pernah tampil', 'NISN, kata sandi, nomor WhatsApp, bukti dan sertifikat, serta hasil tidak lolos atau mundur. Bukti dan sertifikat hanya dapat dibuka admin OSIS.'],
+      ['Yang tidak pernah tampil', 'NISN, kode verifikasi, nomor WhatsApp, bukti dan sertifikat, serta hasil tidak lolos atau mundur. Bukti dan sertifikat hanya dapat dibuka admin OSIS.'],
       ['Menyembunyikan nama', 'Di halaman Ubah profil, siswa dapat mematikan pilihan tampil di Wall of Fame publik. Setelah itu pengunjung luar tidak melihat namanya; siswa Adzkia yang sudah masuk tetap dapat melihatnya.'],
       ['Foto', 'Foto yang diunggah diperkecil dan data lokasinya dihapus sebelum disimpan.'],
       ['Cookie', 'Kami hanya memakai satu cookie untuk menjaga sesi masuk. Tidak ada iklan dan tidak ada pelacak pihak ketiga.'],

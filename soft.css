@@ -153,6 +153,7 @@ h3 { font-size: 1.05rem; font-weight: 700; }
 .cat--debat { background: var(--cat-debat-bg); color: var(--cat-debat); }
 .cat--tek { background: var(--cat-tek-bg); color: var(--cat-tek); }
 .cat--seni { background: var(--cat-seni-bg); color: var(--cat-seni); }
+.cat--keagamaan { background: var(--cat-keagamaan-bg); color: var(--cat-keagamaan); }
 
 /* poster cards: flat tint until the real poster loads; bookmark in the corner */
 .card { position: relative; background: var(--color-surface); border-radius: 18px; padding: var(--space-xs); grid-template-rows: auto 1fr; transition: border-color var(--dur-micro) var(--ease-out); }
@@ -172,6 +173,7 @@ h3 { font-size: 1.05rem; font-weight: 700; }
 .poster--debat { background: var(--cat-debat-bg); }
 .poster--tek { background: var(--cat-tek-bg); }
 .poster--seni { background: var(--cat-seni-bg); }
+.poster--keagamaan { background: var(--cat-keagamaan-bg); }
 
 /* detail */
 .detail__poster { border-radius: 18px; }
@@ -228,6 +230,7 @@ h3 { font-size: 1.05rem; font-weight: 700; }
 .tag.tag--debat { background: var(--cat-debat-bg); color: var(--cat-debat); }
 .tag.tag--tek { background: var(--cat-tek-bg); color: var(--cat-tek); }
 .tag.tag--seni { background: var(--cat-seni-bg); color: var(--cat-seni); }
+.tag.tag--keagamaan { background: var(--cat-keagamaan-bg); color: var(--cat-keagamaan); }
 
 @media (max-width: 44rem) { .auth__form { padding: var(--space-lg); } }
 

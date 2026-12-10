@@ -93,7 +93,7 @@ html:has(> body:is([data-kind="siswa"], [data-kind="auth"])) { background: var(-
 
   /* ---------- category marks: a dot or a thin edge, never a fill ---------- */
   [data-cat="sains"] { --cat: var(--cat-sains); } [data-cat="esai"] { --cat: var(--cat-esai); } [data-cat="debat"] { --cat: var(--cat-debat); }
-  [data-cat="tek"] { --cat: var(--cat-tek); } [data-cat="seni"] { --cat: var(--cat-seni); }
+  [data-cat="tek"] { --cat: var(--cat-tek); } [data-cat="seni"] { --cat: var(--cat-seni); } [data-cat="keagamaan"] { --cat: var(--cat-keagamaan); }
   .dot { width: 7px; height: 7px; margin-right: 7px; vertical-align: 1px; }
   .subj { display: inline-flex; align-items: center; gap: 6px; background: var(--color-surface); }
   .subj::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--subj, var(--color-muted)); }
@@ -113,6 +113,12 @@ html:has(> body:is([data-kind="siswa"], [data-kind="auth"])) { background: var(-
   .auth__form::after { content: ""; position: absolute; right: -46px; top: -46px; width: 132px; height: 132px; border-radius: 50%; background: url("img/adzkia-logo.png") left center / auto 100% no-repeat; opacity: 0.16; rotate: 12deg; mix-blend-mode: multiply; pointer-events: none; filter: grayscale(0.3); }
   .auth__brand { margin-bottom: 40px; }
   .otp__boxes i { border-radius: 8px; border-width: 1.5px; box-shadow: 0 2px 0 var(--color-rule); }
+  .otp__boxes--code { grid-template-columns: repeat(6, 1fr); }
+  .auth__sub { margin: -20px 0 24px; color: var(--color-muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .auth__form .auth__back { margin-top: 10px; }
+  .demo-accounts button { display: grid; gap: 1px; }
+  .demo-acc__name { font-weight: 600; }
+  .demo-acc__meta { font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-muted); overflow-wrap: anywhere; }
 
   /* ---------- beranda ---------- */
   .home .home-head { border-bottom: 0; margin-bottom: 20px; padding-bottom: 0; }
@@ -170,6 +176,29 @@ html:has(> body:is([data-kind="siswa"], [data-kind="auth"])) { background: var(-
   /* ---------- forum ---------- */
   .reply--best { border-left: 3px solid var(--color-accent) !important; }
   .reply__head .best-label { font-size: 1.05rem; margin-left: 6px; }
+
+  /* ---------- team workspace: deadline, checklist, files, members ---------- */
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .workspace__main, .workspace__side { display: grid; gap: 16px; }
+  .workspace__deadline { gap: 8px; }
+  .workspace__deadline .btn { justify-self: start; margin-top: 8px; }
+  .ws-block { background: var(--color-surface); border: 1px solid var(--color-rule); border-radius: 4px; box-shadow: var(--sheet-shadow); padding: 20px 22px; display: grid; gap: 12px; }
+  .ws-block h2 { font: 400 1.35rem/1.1 var(--font-display); letter-spacing: -0.01em; }
+  .ws-block__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .ws-block__head h2 { margin: 0; }
+  .checklist { list-style: none; margin: 0; padding: 0; }
+  .checkitem { border-bottom: 1px solid var(--color-rule); }
+  .checkitem:last-child { border-bottom: 0; }
+  .checkitem .check { display: flex; width: 100%; padding: 10px 0; }
+  .checkitem.is-done .check span { color: var(--color-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .ws-add { display: flex; gap: 8px; align-items: center; }
+  .ws-add .input { flex: 1; min-width: 0; }
+  .files { list-style: none; margin: 0; padding: 0; }
+  .file-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-rule); }
+  .file-row:last-child { border-bottom: 0; }
+  .file-row__name { overflow-wrap: anywhere; }
+  .ws-link { color: var(--color-ink); font-weight: 600; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.18em; }
+  @media (max-width: 60rem) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 
   /* ---------- team chat: paper slips ---------- */
   .msg:not(.msg--me) .msg__body { display: block; background: none; border: 0; padding: 0; border-radius: 0; }

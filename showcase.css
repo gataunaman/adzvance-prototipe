@@ -33,7 +33,7 @@
 
 /* category dots */
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--color-muted); }
-.dot--sains { background: var(--cat-sains); } .dot--esai { background: var(--cat-esai); } .dot--debat { background: var(--cat-debat); } .dot--tek { background: var(--cat-tek); } .dot--seni { background: var(--cat-seni); }
+.dot--sains { background: var(--cat-sains); } .dot--esai { background: var(--cat-esai); } .dot--debat { background: var(--cat-debat); } .dot--tek { background: var(--cat-tek); } .dot--seni { background: var(--cat-seni); } .dot--keagamaan { background: var(--cat-keagamaan); }
 
 /* ---------- home ---------- */
 .home-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }

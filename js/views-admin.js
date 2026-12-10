@@ -16,13 +16,13 @@
     var queue = A.S.lomba.filter(function (l) { return l.status === 'queue'; });
     var reports = A.S.reports.filter(function (r) { return r.status === 'open'; }).length;
     var pendingFame = A.S.entries.filter(function (e) { return e.status === 'pending' || e.status === 'info'; }).length;
-    var catCount = { sains: 43, esai: 31, debat: 18, tek: 27, seni: 12 }, max = 43;
+    var catCount = { sains: 43, esai: 31, debat: 18, tek: 27, seni: 12, keagamaan: 9 }, max = 43;
     return '<div class="page page--ws">' + head('Ringkasan', 'Data contoh untuk prototipe.', '<button class="btn btn--secondary" type="button" data-act="open-sheet-gs">' + ic('sheet') + 'Buka Google Sheet</button><a class="btn btn--primary" href="#admin-lomba-form" data-act="new-lomba">' + ic('plus') + 'Tambah lomba</a>') +
       '<div class="figures">' +
       '<div><span class="figure">412</span><span class="label">Siswa di daftar sekolah</span></div>' +
       '<a href="#admin-lomba"><span class="figure">' + pub + '</span><span class="label">Lomba aktif</span></a>' +
       '<a href="#admin-lomba" data-act="admin-tab" data-val="queue"' + (queue.length ? ' class="is-alert"' : '') + '><span class="figure">' + queue.length + '</span><span class="label">Menunggu tinjauan</span></a>' +
-      '<a href="#admin-forum"' + (reports ? ' class="is-alert"' : '') + '><span class="figure">' + reports + '</span><span class="label">Laporan forum dan chat</span></a></div>' +
+      '<a href="#admin-forum"' + (reports ? ' class="is-alert"' : '') + '><span class="figure">' + reports + '</span><span class="label">Laporan forum</span></a></div>' +
       '<div class="admin-grid"><div class="well chart"><div class="section-title"><h2>Peserta per kategori</h2><span class="label">Semester ini</span></div><div class="bars">' +
       Object.keys(catCount).map(function (k) { return '<div class="bar-row"><span>' + A.cat(k).name + '</span><span class="bar-track"><span class="bar-fill' + (catCount[k] === max ? ' is-top' : '') + '" style="width:' + Math.round(catCount[k] / max * 100) + '%"></span></span><span class="mono">' + catCount[k] + '</span></div>'; }).join('') + '</div></div>' +
       '<div class="well"><div class="section-title"><h2>Aktivitas terbaru</h2><a class="link small" href="#admin-fame">' + (pendingFame ? pendingFame + ' prestasi menunggu' : '') + '</a></div><ul class="activity">' +
@@ -100,7 +100,7 @@
       '<div class="section-title"><h2>Laporan</h2><span class="label">' + open.length + ' terbuka</span></div>' +
       (open.length ? '<div class="report-list">' + open.map(function (r) {
         var by = A.stu(r.by);
-        return '<div class="report"><div><div class="small muted">' + (r.kind === 'chat' ? 'Chat' : r.kind === 'fame' ? 'Wall of Fame' : 'Forum') + ', ' + esc(r.where) + '</div><p class="report__text">"' + esc(r.text) + '"</p><div class="small muted">Dilaporkan oleh ' + esc(by ? by.name : 'siswa') + '</div></div>' +
+        return '<div class="report"><div><div class="small muted">' + (r.kind === 'team' ? 'Tim' : r.kind === 'fame' ? 'Wall of Fame' : 'Forum') + ', ' + esc(r.where) + '</div><p class="report__text">"' + esc(r.text) + '"</p><div class="small muted">Dilaporkan oleh ' + esc(by ? by.name : 'siswa') + '</div></div>' +
           '<div class="row__actions"><button class="btn btn--secondary" type="button" data-act="report-remove" data-id="' + r.id + '">' + ic('trash-2') + 'Hapus konten</button><button class="btn btn--quiet" type="button" data-act="report-dismiss" data-id="' + r.id + '">Abaikan</button></div></div>';
       }).join('') + '</div>' : A.empty('shield-check', 'Tidak ada laporan terbuka.')) +
       '<div class="section-title" style="margin-top: var(--space-xl)"><h2>Topik</h2></div><div class="sheet sheet--ws"><div class="sheet__head"><span>Pertanyaan</span><span>Mapel</span><span>Balasan</span><span></span></div>' +
@@ -149,7 +149,7 @@
         if (A.S.dev) items.push(s.admin ? mi('revoke-admin', s.id, 'shield-off', 'Cabut admin', true) : mi('grant-admin', s.id, 'shield-check', 'Jadikan admin'));
         items.push(s.active ? mi('deactivate', s.id, 'user-x', 'Nonaktifkan', true) : mi('activate', s.id, 'user-check', 'Aktifkan lagi'));
         return '<div class="row' + (s.active ? '' : ' is-off') + '"><div class="user-cell"><span class="avatar av--' + s.av + '">' + s.ini + '</span><div><div class="row__title">' + esc(s.name) + (s.admin ? ' <span class="tag tag--hot">' + ic('shield-check') + 'Admin</span>' : '') + '</div><div class="row__sub mono nisn"><span data-nisn="">' + maskNisn(s.nisn) + '</span><button class="icon-btn nisn__reveal" type="button" data-act="nisn-reveal" data-id="' + s.id + '" aria-label="Lihat NISN">' + ic('eye') + '</button></div></div></div><div class="row__meta">' + esc(s.kelas) + '</div>' +
-          '<div class="orgs orgs--tight">' + (s.orgs.length ? s.orgs.map(function (o) { return A.org(o, true); }).join('') : '<span class="small muted">-</span>') + '</div><div><span class="badge ' + (s.active ? 'badge--ok">Aktif' : 'badge--bad">Nonaktif') + '</span></div><div class="row__actions">' + more(items) + '</div></div>';
+          '<div class="orgs orgs--tight">' + (s.orgs.length ? s.orgs.map(function (o) { return A.org(o, true); }).join('') : '<span class="small muted">-</span>') + '</div><div><span class="badge ' + (!s.active ? 'badge--bad">Nonaktif' : s.activated === false ? 'badge--warn">Belum aktivasi' : 'badge--ok">Aktif') + '</span></div><div class="row__actions">' + more(items) + '</div></div>';
       }).join('') + '</div></div>';
   };
 
@@ -175,19 +175,6 @@
       '<div class="field"><label for="d2-code">Kode</label><input class="input input--code" id="d2-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="123456"></div><button class="btn btn--primary btn--block" type="submit">Verifikasi</button><div class="auth__foot"><a class="link" href="#dev-masuk">Kembali</a></div></form></div></div>';
   };
 
-  V.dev = function () {
-    var sel = A.ui.devTeam || 'reported';
-    var team = A.S.teams.find(function (t) { return t.id === sel; });
-    var log = team ? team.messages.map(function (m) { var s = A.stu(m.from); return '<div class="msg">' + '<span class="avatar av--' + s.av + '">' + s.ini + '</span><div><span class="msg__who">' + esc(s.name) + '</span><span class="msg__time">' + m.time + '</span><p class="msg__body">' + esc(m.text) + '</p></div></div>'; }).join('')
-      : '<div class="msg"><span class="avatar av--seni">NA</span><div><span class="msg__who">Nadia Azzahra</span><span class="msg__time">20.02</span><p class="msg__body">Latihan besok jam 3 di perpustakaan ya.</p></div></div><div class="msg"><span class="avatar av--sains">KS</span><div><span class="msg__who">Kevin S.</span><span class="msg__time">20.14</span><p class="msg__body">[pesan yang dilaporkan anggota tim]</p><span class="badge badge--bad">Dilaporkan oleh Nadia Azzahra</span></div></div>';
-    return '<div class="page page--ws">' + head('Monitor chat', 'Hanya baca. Setiap chat yang dibuka tercatat di log audit.') + '<div class="chat chat--dev"><aside>' +
-      '<form class="search search--side" role="search" data-form="noop">' + ic('search') + '<input class="input" type="search" placeholder="Cari di semua chat" aria-label="Cari di semua chat"></form>' +
-      '<div class="section-title" style="margin-top: var(--space-md)"><h2 class="h-s">Dilaporkan</h2><span class="tag tag--hot">1</span></div><nav class="chat-list"><a href="#dev" data-act="dev-team" data-id="reported" aria-current="' + (sel === 'reported') + '"><span><strong>Tim Debat XII</strong><br><span class="small muted">1 pesan dilaporkan</span></span><span class="mono small">20.14</span></a></nav>' +
-      '<div class="section-title" style="margin-top: var(--space-lg)"><h2 class="h-s">Semua tim</h2><span class="label">' + A.S.teams.length + '</span></div><nav class="chat-list">' + A.S.teams.map(function (t) { return '<a href="#dev" data-act="dev-team" data-id="' + t.id + '" aria-current="' + (sel === t.id) + '"><span><strong>' + esc(t.name) + '</strong><br><span class="small muted">' + t.members.length + ' anggota</span></span><span class="mono small">' + (t.messages.length ? t.messages[t.messages.length - 1].time : '') + '</span></a>'; }).join('') + '</nav></aside>' +
-      '<div><div class="readonly-banner"><span>' + ic('eye') + ' Hanya baca. Tercatat di log audit.</span><span class="mono">' + A.dateAt(0) + '</span></div><div class="chat__log">' + log + '</div>' +
-      (team ? '' : '<div class="head__actions" style="margin-top: var(--space-lg)"><button class="btn btn--secondary" type="button" data-act="report-dismiss" data-id="rp1">Tandai sudah ditinjau</button><button class="btn btn--quiet" type="button" data-act="forward-osis">Teruskan ke admin OSIS</button></div>') + '</div></div></div>';
-  };
-
   V['dev-impor'] = function () {
     var st = A.S.settings;
     return '<div class="page page--ws">' + head('Pencari lomba', 'Mencari lomba lewat Google setiap hari, lalu menyaring jenjang SMA, SMK, dan Umum.', '<button class="btn btn--primary" type="button" data-act="run-crawler">' + ic('refresh-cw') + 'Jalankan sekarang</button>') +
@@ -208,8 +195,8 @@
           '<div class="row__actions">' + (s.ketua ? '<button class="btn btn--secondary" type="button" data-act="change-ketua">Ganti ketua</button>' : '<button class="btn btn--secondary is-danger" type="button" data-act="revoke-admin" data-id="' + s.id + '">' + ic('shield-off') + 'Cabut admin</button>') + '</div></div>';
       }).join('') + '</div>' +
       '<div class="ws-two" style="margin-top: var(--space-xl)"><div class="edit-card"><h2>Sistem</h2>' +
-      [['maintenance', 'Mode pemeliharaan', ''], ['chat', 'Chat tim', ''], ['forum', 'Forum Soal', '']].map(function (x) { return '<div class="setting"><div><strong>' + x[1] + '</strong>' + (x[2] ? '<p>' + x[2] + '</p>' : '') + '</div><label class="switch"><input type="checkbox"' + (st[x[0]] ? ' checked' : '') + ' data-act="sys" data-val="' + x[0] + '" aria-label="' + x[1] + '"><span></span></label></div>'; }).join('') +
-      '<div class="setting"><div><strong>Batas lampiran chat</strong></div><span class="mono">10 MB, dokumen</span></div><div class="setting"><div><strong>Batas foto profil</strong></div><span class="mono">2 MB</span></div></div>' +
+      [['maintenance', 'Mode pemeliharaan', ''], ['forum', 'Forum Soal', '']].map(function (x) { return '<div class="setting"><div><strong>' + x[1] + '</strong>' + (x[2] ? '<p>' + x[2] + '</p>' : '') + '</div><label class="switch"><input type="checkbox"' + (st[x[0]] ? ' checked' : '') + ' data-act="sys" data-val="' + x[0] + '" aria-label="' + x[1] + '"><span></span></label></div>'; }).join('') +
+      '<div class="setting"><div><strong>Batas lampiran tim</strong></div><span class="mono">10 MB, dokumen</span></div><div class="setting"><div><strong>Batas foto profil</strong></div><span class="mono">2 MB</span></div></div>' +
       '<div class="edit-card"><h2>Daftar siswa</h2><div class="figures figures--2" style="margin-top: var(--space-sm)"><div><span class="figure">412</span><span class="label">Siswa terimpor</span></div><div><span class="figure">3</span><span class="label">Baris dilewati</span></div></div><p class="small muted" style="margin-top: var(--space-sm)">Impor terakhir: 20 Nov 2026, 10.12</p></div></div></div>';
   };
 
